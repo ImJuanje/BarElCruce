@@ -2,6 +2,9 @@
   publish = "public"
   functions = "netlify/functions"
 
+[functions]
+  included_files = ["admin-private/**"]
+
 [[headers]]
   for = "/*"
   [headers.values]
