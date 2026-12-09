@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Restaurante El Cruce · Tarazona de La Mancha · Reserva tu mesa</title>
+<meta name="description" content="Restaurante El Cruce, cocina manchega y mediterránea desde 1976 en Tarazona de La Mancha. Reserva tu mesa online.">
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Lora:wght@400;600&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"Restaurante El Cruce","url":"http://www.barelcruce.es/","telephone":"+34967481002","servesCuisine":["Mediterránea","Manchega"],"address":{"@type":"PostalAddress","streetAddress":"Calle Virgen 97 y 102","postalCode":"02100","addressLocality":"Tarazona de La Mancha","addressCountry":"ES"},"acceptsReservations":true}</script>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/cliente.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<div id="demo"><b>Demo · Restaurante El Cruce</b><button class="on" data-v="c">Vista cliente</button><button data-v="a">Panel admin</button><small>Datos de ejemplo (mesas, turnos y reservas)</small></div>
+
+<main id="cli">
+<header class="hero"><div>
+<p class="script">Restaurante El Cruce</p>
+<p class="sub">La Mancha · desde 1976</p>
+<p>Cocina manchega y mediterránea, casera, en Tarazona de La Mancha.</p>
+<a class="btn" href="#reservar">Reservar mesa</a>
+</div></header>
+
+<section class="sec"><h2>Nuestra casa</h2>
+<p>Un sitio de paso y de reunión, para familias, comidas de grupo o una copa de vino tranquila. Menú y carta con producto mediterráneo, trato cercano y ambiente de casa rural. Bar abierto de 6:00 a 1:00.</p>
+<div class="gal"><img src="img/salon.png" alt="Salón del Restaurante El Cruce"><img src="img/cana.png" alt="Caña tirada en El Cruce"><img src="img/servilleta.png" alt="Servilleta con el logo de El Cruce, desde 1976"></div></section>
+
+<section class="alt"><div class="sec" style="padding-left:0;padding-right:0"><h2>Lo que dicen de nosotros</h2>
+<p class="rate">★ 4,1 de 5 · 40 opiniones en Tripadvisor</p>
+<div class="sl"><button id="pv" aria-label="Anterior">‹</button><div id="trk"></div><button id="nx" aria-label="Siguiente">›</button></div></div></section>
+
+<section class="sec" id="reservar"><h2>Reserva tu mesa</h2>
+<div id="bk">
+<div class="row"><label>Fecha<input type="date" id="bd"></label></div>
+<div id="dyn"></div>
+<div class="row"><input id="bn" placeholder="Nombre" autocomplete="name"><input id="bt" placeholder="Teléfono" autocomplete="tel"><input id="be" placeholder="Email" autocomplete="email"></div>
+<textarea id="bo" placeholder="Alergias, tronas, accesibilidad, cumpleaños…"></textarea>
+<label class="chk"><input type="checkbox" id="bc"><span>Acepto la política de privacidad (RGPD) y las condiciones de reserva.</span></label>
+<div id="sum"></div>
+<button class="btn" id="pay"></button>
+<p><small>Pago con tarjeta, Bizum, Apple Pay o Google Pay (simulado en la demo).</small></p>
+<div id="ok"></div>
+</div></section>
+
+<footer>
+<p class="script" style="color:#fff;font-size:2rem;margin:0">Restaurante El Cruce</p>
+<p>Calle Virgen 97 y 102 · 02100 Tarazona de La Mancha<br>
+<a href="tel:+34967481002">967 48 10 02</a> · <a href="http://www.barelcruce.es/">barelcruce.es</a> · <a href="https://www.google.com/maps/search/?api=1&query=Restaurante+El+Cruce+Calle+Virgen+97+Tarazona+de+La+Mancha">Cómo llegar</a></p>
+<small>Aviso legal · Privacidad · Cookies</small>
+</footer>
+<!-- WhatsApp: número provisional, confirmar con el cliente -->
+<a class="wa" href="https://wa.me/34967481002">WhatsApp</a>
+</main>
+
+<main id="adm" hidden></main>
+
+<script src="js/data.js"></script>
+<script src="js/map.js"></script>
+<script src="js/cliente.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
