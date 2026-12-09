@@ -1,0 +1,10 @@
+/* Variables, reset, barra demo y componentes compartidos */
+:root{--w:#9c3b45;--wd:#7a2c35;--c:#faf5ea;--i:#3a2a22;--g:#c9a24b;--l:#e9dfcb}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 Lora,Georgia,serif;color:var(--i);background:var(--c)}
+button,input,select,textarea{font:inherit}h2{font-size:1.8rem;margin:0 0 .6rem;color:var(--wd)}
+.script{font-family:'Pinyon Script',cursive;color:var(--w)}
+#demo{position:sticky;top:0;z-index:30;background:var(--i);color:#fff;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 14px;font-size:14px}
+#demo button{background:none;border:1px solid #fff6;color:#fff;border-radius:20px;padding:4px 14px;cursor:pointer}#demo button.on{background:var(--g);color:var(--i);border-color:var(--g)}#demo small{opacity:.7;margin-left:auto}
+.btn{display:inline-block;background:var(--w);color:#fff;border:0;border-radius:30px;padding:12px 28px;cursor:pointer;text-decoration:none;font-weight:600}.btn:hover{background:var(--wd)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.row>*{flex:1 1 180px}
+input,select,textarea{padding:10px;border:1px solid #cdbfa5;border-radius:8px;background:#fff;width:100%}textarea{margin:6px 0;min-height:60px}

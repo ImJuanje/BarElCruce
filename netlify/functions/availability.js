@@ -1,0 +1,20 @@
+import { store, json, dayReservations, paxUsed, getConfig } from './_lib/db.js';
+
+// GET /api/availability?fecha=YYYY-MM-DD&turno=comida|cena
+export default async req => {
+  const u = new URL(req.url), fecha = u.searchParams.get('fecha'), turno = u.searchParams.get('turno');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha || '') || !['comida', 'cena'].includes(turno))
+    return json({ error: 'Parámetros no válidos.' }, 400);
+  const [cfg, rs, slots] = await Promise.all([
+    getConfig(), dayReservations(fecha), store('slots').list({ prefix: `${fecha}/${turno}/` })
+  ]);
+  return json({
+    ocupadas: slots.blobs.map(b => +b.key.split('/').pop()),
+    comensales: paxUsed(rs, turno),
+    aforo: cfg.settings.aforo,
+    mesas: cfg.tables,
+    terraza: cfg.settings.terr,
+    precio: cfg.settings.price
+  });
+};
+export const config = { path: '/api/availability' };
