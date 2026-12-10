@@ -1,5 +1,6 @@
 import { store, json, getConfig, dayReservations, paxUsed, saveReserva, liberarMesas } from './db.js';
 import { validate } from './rules.js';
+import { adminModificaciones } from './modificaciones.js';
 
 /*
   API privada del panel. Solo se llega desde panel.js con sesión válida:
