@@ -30,6 +30,59 @@ function st(){
  return `<div class="cards"><div class="card"><b>${rs_.length}</b>reservas activas</div><div class="card"><b>${pax}</b>comensales</div><div class="card"><b>${Math.round(pax/(turnos*S.aforo)*100)}%</b>ocupación media por turno</div><div class="card"><b>${R.filter(r=>r.e=='nosh').length}</b>no-shows</div><div class="card"><b>${ing} €</b>depósitos netos cobrados</div></div>`}
 function re(){$('#emapw').innerHTML=mapSVG('e');const t=T.find(x=>x.id==A.sel);
  $('#ef').innerHTML=t?`<label>Nombre<input data-f="n" value="${esc(t.n)}"></label><label>Capacidad máx.<input data-f="cap" type="number" min="1" value="${t.cap}"></label><label>Capacidad mín.<input data-f="min" type="number" min="1" value="${t.min}"></label><div class="ori"><span>Orientación</span><div class="seg" role="group" aria-label="Orientación de la mesa"><button data-a="o:h" class="${t.v?'':'on'}" aria-pressed="${!t.v}">↔ Horizontal</button><button data-a="o:v" class="${t.v?'on':''}" aria-pressed="${!!t.v}">↕ Vertical</button></div></div><span>Zona: <b>${Z[t.z].n}</b></span><button class="mini" data-a="del">Eliminar mesa</button>`:'<span>Pulsa una mesa para moverla, girarla o editarla.</span>'}
+
+async function cargarModificaciones() {
+  const box = $('#mod-list');
+  if (!box) return;
+  box.innerHTML = '<p>Cargando solicitudes…</p>';
+
+  try {
+    const j = await api('modificaciones');
+    const rows = j.solicitudes || [];
+    if (!rows.length) {
+      box.innerHTML = '<p class="mod-empty">No hay solicitudes pendientes.</p>';
+      return;
+    }
+
+    box.innerHTML = rows.map(s => {
+      const o = s.original, c = s.cambios;
+      const fecha = x => fmt(x);
+      return `<article class="mod-card">
+        <div class="mod-card-head">
+          <div>
+            <span class="mod-tag">Pendiente</span>
+            <h3>${esc(s.nombre || 'Solicitud de reserva')}</h3>
+            <small>Solicitada el ${new Date(s.creada).toLocaleString('es-ES')}</small>
+          </div>
+        </div>
+        <div class="mod-compare">
+          <section>
+            <h4>Reserva actual</h4>
+            <p><b>${fecha(o.fecha)}</b></p>
+            <p>${esc(o.turno)} · ${esc(o.hora)}</p>
+            <p>${o.comensales} comensales</p>
+            <p>Mesas: ${esc((o.mesas || []).map(tn).join(' + '))}</p>
+          </section>
+          <section>
+            <h4>Cambio solicitado</h4>
+            <p><b>${fecha(c.fecha)}</b></p>
+            <p>${esc(c.turno)} · ${esc(c.hora)}</p>
+            <p>${c.n} comensales</p>
+            ${c.obs ? `<p>Comentario: ${esc(c.obs)}</p>` : ''}
+            <p class="mod-auto">Las mesas se asignarán al aceptar.</p>
+          </section>
+        </div>
+        <div class="mod-card-actions">
+          <button class="mini" data-a="mod:aceptar:${esc(s.id)}">Aceptar modificación</button>
+          <button class="mini mod-reject" data-a="mod:rechazar:${esc(s.id)}">Rechazar</button>
+        </div>
+      </article>`;
+    }).join('');
+  } catch (e) {
+    box.innerHTML = `<p class="err">No se pudieron cargar las solicitudes: ${esc(e.message)}</p>`;
+  }
+}
+
 function rp(){const p=$('#ap');
  if(A.tab=='dia')p.innerHTML=dia();
  else if(A.tab=='mapa'){p.innerHTML='<h2>Mapa de mesas</h2><p>Arrastra las mesas para reorganizar el local y gíralas en horizontal o vertical. Lo que cambies aquí es lo que ve el cliente en el formulario de reserva.</p><div id="emapw"></div><div id="ef"></div><button class="mini" data-a="add">+ Añadir mesa</button>';re()}
