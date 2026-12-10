@@ -1,9 +1,9 @@
 /* Mapa SVG de mesas (compartido cliente/admin). Modos: c = cliente, m = reserva manual (modal), e = editor */
 function mapSVG(mode){
  const st=mode=='c'?B:mode=='m'?M:null,busy=st?busyset(st.d,st.t):new Set();
- let s='<svg id="'+{c:'mapc',m:'mapm',e:'mape'}[mode]+'" viewBox="0 0 600 400" class="map">';
- for(const k in Z){const z=Z[k],off=k=='terraza'&&!S.terr;
-  s+=`<rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="10" class="zone${off?' off':''}"/><text x="${z.x+8}" y="${z.y+16}" class="zl">${z.n}${off?' · cerrada en invierno':''}</text>`}
+ let s='<svg id="'+{c:'mapc',m:'mapm',e:'mape'}[mode]+'" viewBox="0 0 600 290" class="map">';
+ for(const k in Z){const z=Z[k],off=!!S[k+'C'];
+  s+=`<rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="10" class="zone${off?' off':''}"/><text x="${z.x+8}" y="${z.y+16}" class="zl">${z.n}${off?' · cerrado':''}</text>`}
  for(const t of T){const w=TW(t),h=TH(t);let c='tb';
   if(st){if(isOff(t)||busy.has(t.id))c+=' busy';else if(st.sel.includes(t.id))c+=' sel'}
   else if(A.sel==t.id)c+=' sel';

@@ -11,7 +11,7 @@ function dia(){
   h+='</table></div>'}
  h+=`<div class="noprint"><button class="btn" onclick="window.print()">Imprimir vista del día</button></div>`;
  return h}
-function aj(){return `<div class="fm" style="max-width:420px"><label>Precio de reserva por comensal (€)<input type="number" data-k="price" value="${S.price}" min="0"></label><br><label>Horas de antelación para cancelar sin sanción<input type="number" data-k="hours" value="${S.hours}" min="0"></label><br><label>Aforo máximo por turno (comensales)<input type="number" data-k="aforo" value="${S.aforo}" min="1"></label><br><label class="chk"><input type="checkbox" data-k="terr" ${S.terr?'checked':''}><span>Terraza abierta</span></label></div>`}
+function aj(){return `<div class="fm" style="max-width:420px"><label>Precio de reserva por comensal (€)<input type="number" data-k="price" value="${S.price}" min="0"></label><br><label>Horas de antelación para cancelar sin sanción<input type="number" data-k="hours" value="${S.hours}" min="0"></label><br><label>Aforo máximo por turno (comensales)<input type="number" data-k="aforo" value="${S.aforo}" min="1"></label><br><label class="chk"><input type="checkbox" data-k="salonC" ${S.salonC?'checked':''}><span>Cerrar salón (no se admiten reservas)</span></label><label class="chk"><input type="checkbox" data-k="barC" ${S.barC?'checked':''}><span>Cerrar bar (no se admiten reservas)</span></label></div>`}
 function st(){
  const rs_=R.filter(r=>r.e!='canc'),pax=rs_.reduce((a,r)=>a+r.n,0),turnos=new Set(rs_.map(r=>r.d+r.t)).size||1;
  const ing=R.reduce((a,r)=>a+r.paid-r.ref,0);
@@ -47,7 +47,7 @@ $('#adm').addEventListener('input',e=>{
  if(f){const t=T.find(x=>x.id==A.sel);t[f]=f=='n'?e.target.value:Math.max(1,+e.target.value||1);$('#emapw').innerHTML=mapSVG('e')}});
 /* deja la mesa dentro del plano y de su zona: la zona es la que contiene su centro (si cae entre zonas, conserva la anterior) */
 function fit(t){const cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
- t.x=cl(t.x,0,600-TW(t));t.y=cl(t.y,0,400-TH(t));
+ t.x=cl(t.x,0,600-TW(t));t.y=cl(t.y,0,290-TH(t));
  const cx=t.x+TW(t)/2,cy=t.y+TH(t)/2;for(const k in Z){const z=Z[k];if(cx>=z.x&&cx<=z.x+z.w&&cy>=z.y&&cy<=z.y+z.h)t.z=k}
  const z=Z[t.z],mx=z.x+z.w-TW(t),my=z.y+z.h-TH(t);
  if(mx>=z.x)t.x=cl(t.x,z.x,mx);if(my>=z.y)t.y=cl(t.y,z.y,my)}

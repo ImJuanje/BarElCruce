@@ -13,7 +13,7 @@ export default async req => {
     comensales: paxUsed(rs, turno),
     aforo: cfg.settings.aforo,
     mesas: cfg.tables,
-    terraza: cfg.settings.terr,
+    cerrado: { salon: !!cfg.settings.salonC, bar: !!cfg.settings.barC },
     precio: cfg.settings.price
   });
 };

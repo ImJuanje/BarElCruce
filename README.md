@@ -38,6 +38,8 @@ Si falta alguna, la ruta responde 404. Sesión de 8 h (cookie HttpOnly, Secure, 
 
 Orden de scripts de la landing (comparten ámbito global): data, map, cliente, main.
 
+Zonas: salón y bar (la terraza no admite reservas y se ha quitado del plano). En Ajustes hay «Cerrar salón» y «Cerrar bar» (`salonC` / `barC`): con la zona cerrada sus mesas salen en gris y no se pueden reservar (cliente, reserva manual y servidor).
+
 Mesas: cada una tiene `x, y, cap, min, z` y `v` opcional (`true` = vertical). Al conectar la API, hay que guardar y devolver `v` junto al resto.
 
 Pendiente para v1: disponibilidad en servidor conectada al front, pago real, API del admin protegida con la misma sesión, emails, caducidad de reservas pendientes, legal.
