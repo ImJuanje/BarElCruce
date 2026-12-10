@@ -25,13 +25,17 @@ export default async req => {
 
   if (req.method === 'GET' && !accion) return out(vistaPublica(r, cfg));
 
-  if (req.method === 'GET' && accion === 'modificacion') {
-  return out({ solicitud: await consultarSolicitud(token) });
+    if (req.method === 'GET' && accion === 'modificacion') {
+    return out({ solicitud: await estadoSolicitud(token) });
   }
+
   if (req.method === 'POST' && accion === 'modificacion') {
+    if (r.e === 'canc') return out({ error: 'La reserva está cancelada.' }, 409);
     const raw = await req.json().catch(() => null);
     if (!raw) return out({ error: 'Petición no válida.' }, 400);
-    return crearSolicitud(token, raw);
+    const result = await crearSolicitud(token, raw);
+    Object.entries(noStore).forEach(([k, v]) => result.headers.set(k, v));
+    return result;
   }
 
   if (req.method === 'POST' && accion === 'cancel') {
