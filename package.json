@@ -2,5 +2,7 @@
   "name": "elcruce-reservas",
   "private": true,
   "type": "module",
-  "dependencies": { "@netlify/blobs": "^8.1.0" }
+  "dependencies": {
+    "@netlify/blobs": "11.1.12"
+  }
 }
