@@ -24,6 +24,15 @@ export default async req => {
 
   if (req.method === 'GET' && !accion) return out(vistaPublica(r, cfg));
 
+  if (req.method === 'GET' && accion === 'modificacion') {
+  return out({ solicitud: await consultarSolicitud(token) });
+  }
+  if (req.method === 'POST' && accion === 'modificacion') {
+    const raw = await req.json().catch(() => null);
+    if (!raw) return out({ error: 'Petición no válida.' }, 400);
+    return crearSolicitud(token, raw);
+  }
+
   if (req.method === 'POST' && accion === 'cancel') {
     if (r.e === 'canc') return out(vistaPublica(r, cfg));            // idempotente
     const now = Date.now(), v = vistaPublica(r, cfg, now);
