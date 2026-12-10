@@ -1,8 +1,83 @@
-/* Panel admin e impresión */
+/* Panel admin: menú lateral (escritorio) / barra inferior (móvil), modal e impresión */
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+body.lock{overflow:hidden}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---- estructura ---- */
+#app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+#side{position:sticky;top:0;height:100vh;background:var(--i);color:#fff;display:flex;flex-direction:column;gap:16px;padding:22px 14px}
+.brand b{font:400 1.8rem 'Pinyon Script',cursive;color:var(--g)}
+#side .brand small{display:block;opacity:.65;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-top:-2px}
+.newr{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 16px}
+#nav{display:flex;flex-direction:column;gap:4px}
+#nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px;border:0;border-radius:10px;background:none;color:#fff;cursor:pointer;opacity:.8}
+#nav button:hover{background:#fff1;opacity:1}
+#nav button.on{background:var(--g);color:var(--i);opacity:1;font-weight:600}
+#nav .sh{display:none}
+.out{margin-top:auto}
+.out button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:1px solid #fff3;border-radius:10px;background:none;color:#fff;cursor:pointer;opacity:.8}
+.out button:hover{opacity:1;background:#fff1}
+#mtop{display:none}
+#app #adm{max-width:1100px;margin:0;padding:28px 32px}
+
+/* ---- vista Día ---- */
+.dh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}.dh h2{margin:0}
+.dsel{font-size:13px;display:flex;align-items:center;gap:8px}.dsel input{width:auto;padding:6px 8px}
 .days{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px}.day{flex:0 0 auto;border:1px solid #cdbfa5;background:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;text-align:center}.day.on{background:var(--i);color:#fff}
-table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;margin-bottom:18px;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}th{background:var(--l)}
+.tw{overflow-x:auto;margin-bottom:18px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}th{background:var(--l)}
 .st{border-radius:12px;padding:2px 10px;font-size:12px;white-space:nowrap;background:#eee}.st.conf{background:#d8ecd5}.st.lleg{background:#cfe0f5}.st.nosh{background:#f6d4d0}.st.canc{background:#e5e5e5;color:#777}.st.pend{background:#fbe9bd}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.card{background:#fff;border-radius:12px;padding:16px}.card b{font-size:1.8rem;color:var(--wd);display:block}
-#ef{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:10px 0}#ef label{flex:1 1 120px;font-size:13px}.fm label{font-size:13px;display:block}
-#top{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--i);color:#fff;padding:10px 18px}#top form{margin:0}#top .mini{background:none;color:#fff;border-color:#fff6}
-@media print{.noprint,#top,.tabs{display:none!important}body{background:#fff}#adm{padding:0}}
+
+/* ---- editor de mesas ---- */
+#ef{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:10px 0}#ef label{flex:1 1 120px;font-size:13px}.fm label,label.fm{font-size:13px;display:block}
+.ori{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--w);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;color:var(--w);padding:7px 12px;cursor:pointer}.seg button+button{border-left:1px solid var(--w)}.seg button.on{background:var(--w);color:#fff}
+
+/* ---- modal de reserva manual ---- */
+.mo{position:fixed;inset:0;z-index:50;background:#2a1a1499;display:flex;align-items:center;justify-content:center;padding:16px}
+.mo[hidden]{display:none}
+.md{background:var(--c);border-radius:16px;width:min(720px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;box-shadow:0 20px 60px #0006}
+.md header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--l)}
+.md h3{margin:0;color:var(--wd);font-size:1.3rem}
+.md .x{border:0;background:none;font-size:30px;line-height:1;cursor:pointer;color:var(--i);padding:0 6px}
+.mb{padding:6px 20px 14px;overflow-y:auto}
+.msh{margin:16px 0 6px;font:600 12px/1 Lora,Georgia,serif;letter-spacing:.08em;text-transform:uppercase;color:var(--wd)}
+#mapm.map{max-width:520px}.md:focus{outline:none}
+.hint{font-size:13px;opacity:.7;margin:6px 0 0}
+.md footer{display:flex;justify-content:flex-end;gap:10px;padding:12px 20px;border-top:1px solid var(--l);background:#fff8;border-radius:0 0 16px 16px}
+.md footer .mini{padding:10px 18px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--i);color:#fff;padding:12px 20px;border-radius:30px;opacity:0;pointer-events:none;transition:.25s;z-index:60;box-shadow:0 6px 20px #0004}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---- móvil: barra inferior + botón flotante + modal a pantalla casi completa ---- */
+@media(max-width:820px){
+ #app{display:block}
+ #side{display:contents}
+ #side .brand,.out{display:none}
+ #mtop{display:flex;position:sticky;top:0;z-index:20;justify-content:space-between;align-items:center;background:var(--i);color:#fff;padding:8px 14px;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+ #mtop form{margin:0}#mtop .mini{background:none;color:#fff;border-color:#fff6}
+ #nav{position:fixed;left:0;right:0;bottom:0;z-index:25;flex-direction:row;gap:0;background:var(--i);border-top:1px solid #fff2;padding-bottom:env(safe-area-inset-bottom,0px)}
+ #nav button{flex:1;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:9px 2px;font-size:11px;border-radius:0;text-align:center}
+ #nav button.on{background:none;color:var(--g)}
+ #nav .lg{display:none}#nav .sh{display:inline}
+ .newr{position:fixed;right:14px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:26;width:auto;padding:13px 20px;box-shadow:0 6px 18px #0005}
+ #app #adm{padding:16px 14px 150px}
+ /* reservas del día: tarjetas en vez de tabla */
+ .tw{overflow:visible}
+ .tw table,.tw tbody{display:block;background:none;border-radius:0}
+ .tw tr:first-child{display:none}
+ .tw tr{display:block;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+ .tw td{display:block;position:relative;border:0;padding:3px 0 3px 84px}
+ .tw td[data-l]::before{content:attr(data-l);position:absolute;left:0;top:6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.6}
+ .tw td.noprint{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 0}
+ .tw td.noprint br{display:none}
+ .mo{padding:0;align-items:flex-end}
+ .md{width:100%;max-height:96vh;border-radius:16px 16px 0 0}
+ .md footer{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));border-radius:0}
+ #toast{bottom:calc(130px + env(safe-area-inset-bottom,0px))}
+}
+
+/* ---- impresión ---- */
+@media print{#side,#mtop,#nav,.newr,.noprint,.mo,#toast{display:none!important}#app{display:block}body{background:#fff}#app #adm{padding:0;max-width:none}}

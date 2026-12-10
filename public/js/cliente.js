@@ -27,7 +27,7 @@ $('#bd').min=$('#bd').value=D(0);
 $('#bd').onchange=e=>{B.d=e.target.value||D(0);B.sel=[];rb()};
 $('#bk').addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');
- if(b){const[k,v]=b.dataset.a.split(':');
+ if(b){const[k,...vs]=b.dataset.a.split(':'),v=vs.join(':');
   if(k=='t'){B.t=v;B.h=HO[v][1];B.sel=[]}
   if(k=='h')B.h=v;
   if(k=='n')B.n=Math.max(1,Math.min(20,B.n+ +v));

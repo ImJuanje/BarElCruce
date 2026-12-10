@@ -3,14 +3,13 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function rb(){}/* la landing es otra página: aquí no hay formulario que repintar */
 function dia(){
  const ds=[-2,-1,0,1,2,3,4].map(D);
- let h=`<div class="days noprint">${ds.map(d=>{const n=['comida','cena'].reduce((a,t)=>a+used(d,t),0);return `<button class="day${A.d==d?' on':''}" data-a="day:${d}">${fmt(d)}<br><small>${n} comensales</small></button>`}).join('')}</div><h2 style="margin-top:0">Sala · ${fmt(A.d)}</h2>`;
+ let h=`<div class="days noprint">${ds.map(d=>{const n=['comida','cena'].reduce((a,t)=>a+used(d,t),0);return `<button class="day${A.d==d?' on':''}" data-a="day:${d}">${fmt(d)}<br><small>${n} comensales</small></button>`}).join('')}</div><div class="dh"><h2>Sala · ${fmt(A.d)}</h2><label class="noprint dsel">Ir a otra fecha <input type="date" id="dsel" value="${A.d}"></label></div>`;
  for(const t of ['comida','cena']){
   const rows=R.filter(r=>r.d==A.d&&r.t==t).sort((a,b)=>a.h.localeCompare(b.h));
-  h+=`<h3>${t=='comida'?'Comida':'Cena'} · ${used(A.d,t)}/${S.aforo} comensales</h3><table><tr><th>Hora</th><th>Mesa</th><th>Pax</th><th>Cliente</th><th>Depósito</th><th>Estado</th><th class="noprint"></th></tr>`;
-  h+=rows.length?rows.map(r=>`<tr><td>${r.h}</td><td>${r.m.length?esc(r.m.map(tn).join('+')):'—'}</td><td>${r.n}</td><td><b>${esc(r.nom)}</b> · ${esc(r.tel)}${r.obs?'<br><i>'+esc(r.obs)+'</i>':''}</td><td>${r.paid?r.paid+' € pagado':'sin depósito'}${r.ref?'<br>devuelto '+r.ref+' €':''}</td><td><span class="st ${r.e}">${ES[r.e]}</span></td><td class="noprint">${r.e=='canc'?'':`<button class="mini" data-a="e:${r.id}:lleg">Llegó</button> <button class="mini" data-a="e:${r.id}:nosh">No-show</button> <button class="mini" data-a="e:${r.id}:canc">Cancelar</button>`}${r.paid-r.ref>0?`<br><input type="number" id="rf${r.id}" value="${r.paid-r.ref}" min="0" max="${r.paid-r.ref}" style="width:80px;margin-top:4px"> <button class="mini" data-a="rf:${r.id}">Devolver €</button>`:''}</td></tr>`).join(''):'<tr><td colspan="7">Sin reservas</td></tr>';
-  h+='</table>'}
- h+=`<div class="noprint"><button class="btn" onclick="window.print()">Imprimir vista del día</button></div>
- <details class="noprint fm" style="margin-top:16px"><summary><b>+ Reserva manual (teléfono / barra, sin depósito)</b></summary><div class="row"><label>Nombre<input id="mnom"></label><label>Comensales<input id="mn" type="number" value="2" min="1"></label><label>Turno<select id="mt"><option value="comida">Comida</option><option value="cena">Cena</option></select></label><label>Hora<input id="mh" value="14:00"></label><label>Mesa<select id="mm">${T.filter(t=>!isOff(t)).map(t=>`<option value="${t.id}">${esc(t.n)} (${t.min}-${t.cap})</option>`).join('')}</select></label></div><button class="mini" data-a="man">Guardar reserva</button></details>`;
+  h+=`<h3>${t=='comida'?'Comida':'Cena'} · ${used(A.d,t)}/${S.aforo} comensales</h3><div class="tw"><table><tr><th>Hora</th><th>Mesa</th><th>Pax</th><th>Cliente</th><th>Depósito</th><th>Estado</th><th class="noprint"></th></tr>`;
+  h+=rows.length?rows.map(r=>`<tr><td data-l="Hora">${r.h}</td><td data-l="Mesa">${r.m.length?esc(r.m.map(tn).join('+')):'—'}</td><td data-l="Pax">${r.n}</td><td data-l="Cliente"><b>${esc(r.nom)}</b> · ${esc(r.tel)}${r.obs?'<br><i>'+esc(r.obs)+'</i>':''}</td><td data-l="Depósito">${r.paid?r.paid+' € pagado':'sin depósito'}${r.ref?'<br>devuelto '+r.ref+' €':''}</td><td data-l="Estado"><span class="st ${r.e}">${ES[r.e]}</span></td><td class="noprint">${r.e=='canc'?'':`<button class="mini" data-a="e:${r.id}:lleg">Llegó</button> <button class="mini" data-a="e:${r.id}:nosh">No-show</button> <button class="mini" data-a="e:${r.id}:canc">Cancelar</button>`}${r.paid-r.ref>0?`<br><input type="number" id="rf${r.id}" value="${r.paid-r.ref}" min="0" max="${r.paid-r.ref}" style="width:80px;margin-top:4px"> <button class="mini" data-a="rf:${r.id}">Devolver €</button>`:''}</td></tr>`).join(''):'<tr><td colspan="7">Sin reservas</td></tr>';
+  h+='</table></div>'}
+ h+=`<div class="noprint"><button class="btn" onclick="window.print()">Imprimir vista del día</button></div>`;
  return h}
 function aj(){return `<div class="fm" style="max-width:420px"><label>Precio de reserva por comensal (€)<input type="number" data-k="price" value="${S.price}" min="0"></label><br><label>Horas de antelación para cancelar sin sanción<input type="number" data-k="hours" value="${S.hours}" min="0"></label><br><label>Aforo máximo por turno (comensales)<input type="number" data-k="aforo" value="${S.aforo}" min="1"></label><br><label class="chk"><input type="checkbox" data-k="terr" ${S.terr?'checked':''}><span>Terraza abierta</span></label></div>`}
 function st(){
@@ -18,33 +17,115 @@ function st(){
  const ing=R.reduce((a,r)=>a+r.paid-r.ref,0);
  return `<div class="cards"><div class="card"><b>${rs_.length}</b>reservas activas</div><div class="card"><b>${pax}</b>comensales</div><div class="card"><b>${Math.round(pax/(turnos*S.aforo)*100)}%</b>ocupación media por turno</div><div class="card"><b>${R.filter(r=>r.e=='nosh').length}</b>no-shows</div><div class="card"><b>${ing} €</b>depósitos netos cobrados</div></div>`}
 function re(){$('#emapw').innerHTML=mapSVG('e');const t=T.find(x=>x.id==A.sel);
- $('#ef').innerHTML=t?`<label>Nombre<input data-f="n" value="${esc(t.n)}"></label><label>Capacidad máx.<input data-f="cap" type="number" min="1" value="${t.cap}"></label><label>Capacidad mín.<input data-f="min" type="number" min="1" value="${t.min}"></label><span>Zona: <b>${Z[t.z].n}</b></span><button class="mini" data-a="del">Eliminar mesa</button>`:'<span>Selecciona una mesa para editarla.</span>'}
+ $('#ef').innerHTML=t?`<label>Nombre<input data-f="n" value="${esc(t.n)}"></label><label>Capacidad máx.<input data-f="cap" type="number" min="1" value="${t.cap}"></label><label>Capacidad mín.<input data-f="min" type="number" min="1" value="${t.min}"></label><div class="ori"><span>Orientación</span><div class="seg" role="group" aria-label="Orientación de la mesa"><button data-a="o:h" class="${t.v?'':'on'}" aria-pressed="${!t.v}">↔ Horizontal</button><button data-a="o:v" class="${t.v?'on':''}" aria-pressed="${!!t.v}">↕ Vertical</button></div></div><span>Zona: <b>${Z[t.z].n}</b></span><button class="mini" data-a="del">Eliminar mesa</button>`:'<span>Pulsa una mesa para moverla, girarla o editarla.</span>'}
 function rp(){const p=$('#ap');
  if(A.tab=='dia')p.innerHTML=dia();
- else if(A.tab=='mapa'){p.innerHTML='<p>Arrastra las mesas para reorganizar el local. Lo que cambies aquí es lo que ve el cliente en el formulario de reserva.</p><div id="emapw"></div><div id="ef"></div><button class="mini" data-a="add">+ Añadir mesa</button>';re()}
- else if(A.tab=='aj')p.innerHTML=aj();else p.innerHTML=st()}
-function ra(){$('#adm').innerHTML=`<div class="tabs">${[['dia','Día y reservas'],['mapa','Mapa de mesas'],['aj','Ajustes'],['st','Estadísticas']].map(([k,l])=>`<button class="${A.tab==k?'on':''}" data-a="tab:${k}">${l}</button>`).join('')}</div><div id="ap"></div>`;rp()}
-$('#adm').addEventListener('click',e=>{
+ else if(A.tab=='mapa'){p.innerHTML='<h2>Mapa de mesas</h2><p>Arrastra las mesas para reorganizar el local y gíralas en horizontal o vertical. Lo que cambies aquí es lo que ve el cliente en el formulario de reserva.</p><div id="emapw"></div><div id="ef"></div><button class="mini" data-a="add">+ Añadir mesa</button>';re()}
+ else if(A.tab=='aj')p.innerHTML='<h2>Ajustes</h2>'+aj();else p.innerHTML='<h2>Estadísticas</h2>'+st()}
+const IC={
+ dia:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ mapa:'<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>',
+ aj:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+ st:'<path d="M5 21V11M12 21V4M19 21v-7"/>'};
+const NAV=[['dia','Día y reservas','Día'],['mapa','Mapa de mesas','Mapa'],['aj','Ajustes','Ajustes'],['st','Estadísticas','Datos']];
+function ra(){
+ $('#nav').innerHTML=NAV.map(([k,l,s])=>`<button class="${A.tab==k?'on':''}" data-a="tab:${k}"${A.tab==k?' aria-current="page"':''}><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg><span class="lg">${l}</span><span class="sh">${s}</span></button>`).join('');
+ rp()}
+document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;const p=b.dataset.a.split(':');
- if(p[0]=='tab'){A.tab=p[1];return ra()}
+ if(p[0]=='tab'){A.tab=p[1];window.scrollTo(0,0);return ra()}
  if(p[0]=='day'){A.d=p[1];return rp()}
  if(p[0]=='e'){const r=R.find(x=>x.id==p[1]);r.e=p[2];return rp()}
  if(p[0]=='rf'){const r=R.find(x=>x.id==p[1]),v=Math.max(0,Math.min(r.paid-r.ref,+$('#rf'+r.id).value||0));r.ref+=v;return rp()}
- if(p[0]=='man'){const n=+$('#mn').value||1;R.push({id:++nid,d:A.d,t:$('#mt').value,h:$('#mh').value,n,m:[+$('#mm').value],nom:$('#mnom').value||'Sin nombre',tel:'—',obs:'',paid:0,ref:0,e:'conf'});return rp()}
+ if(p[0]=='o'){const t=T.find(x=>x.id==A.sel);if(t){t.v=p[1]=='v';fit(t)}return re()}
  if(p[0]=='add'){T.push({id:++nid,n:'N'+nid,z:'salon',x:20,y:20,cap:4,min:2});A.sel=nid;return re()}
  if(p[0]=='del'){T=T.filter(t=>t.id!=A.sel);A.sel=null;return re()}});
+$('#adm').addEventListener('change',e=>{if(e.target.id=='dsel'){A.d=e.target.value||D(0);rp()}});
 $('#adm').addEventListener('input',e=>{
  const k=e.target.dataset.k,f=e.target.dataset.f;
  if(k){S[k]=e.target.type=='checkbox'?e.target.checked:Math.max(0,+e.target.value);rb()}
  if(f){const t=T.find(x=>x.id==A.sel);t[f]=f=='n'?e.target.value:Math.max(1,+e.target.value||1);$('#emapw').innerHTML=mapSVG('e')}});
+/* deja la mesa dentro del plano y de su zona: la zona es la que contiene su centro (si cae entre zonas, conserva la anterior) */
+function fit(t){const cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+ t.x=cl(t.x,0,600-TW(t));t.y=cl(t.y,0,400-TH(t));
+ const cx=t.x+TW(t)/2,cy=t.y+TH(t)/2;for(const k in Z){const z=Z[k];if(cx>=z.x&&cx<=z.x+z.w&&cy>=z.y&&cy<=z.y+z.h)t.z=k}
+ const z=Z[t.z],mx=z.x+z.w-TW(t),my=z.y+z.h-TH(t);
+ if(mx>=z.x)t.x=cl(t.x,z.x,mx);if(my>=z.y)t.y=cl(t.y,z.y,my)}
 /* arrastrar mesas en el editor; la zona se asigna según dónde se suelta */
 let dr=null;
 const pt=e=>{const s=$('#mape'),p=s.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(s.getScreenCTM().inverse())};
 document.addEventListener('pointerdown',e=>{const g=e.target.closest('#mape g.tb');if(!g)return;const t=T.find(x=>x.id==+g.dataset.id),p=pt(e);A.sel=t.id;dr={t,dx:p.x-t.x,dy:p.y-t.y};re()});
 document.addEventListener('pointermove',e=>{if(!dr)return;const p=pt(e),t=dr.t;
- t.x=Math.max(0,Math.min(600-W(t),Math.round((p.x-dr.dx)/10)*10));t.y=Math.max(0,Math.min(360,Math.round((p.y-dr.dy)/10)*10));
- const cx=t.x+W(t)/2,cy=t.y+20;for(const k in Z){const z=Z[k];if(cx>=z.x&&cx<=z.x+z.w&&cy>=z.y&&cy<=z.y+z.h)t.z=k}
+ t.x=Math.round((p.x-dr.dx)/10)*10;t.y=Math.round((p.y-dr.dy)/10)*10;fit(t);
  $('#emapw').innerHTML=mapSVG('e')});
 document.addEventListener('pointerup',()=>{if(dr){dr=null;re();B.sel=B.sel.filter(i=>T.some(t=>t.id==i));rb()}});
+
+
+/* ---------- Reserva manual (modal) ---------- */
+let M={d:D(0),t:'comida',h:'14:00',n:2,sel:[]},lastFocus=null;
+const mo=$('#mo');
+function VM(){const sel=M.sel.map(i=>T.find(t=>t.id==i)),sc=sel.reduce((a,t)=>a+t.cap,0),sm=sel.reduce((a,t)=>a+t.min,0);
+ const u=used(M.d,M.t),full=u+M.n>S.aforo;let m;
+ if(full)m=`Aforo superado en este turno (${u}/${S.aforo} comensales ya reservados). Prueba otro turno o fecha.`;
+ else if(!sel.length)m='Toca una mesa del plano. Para grupos grandes puedes unir varias de la misma zona.';
+ else if(M.n<sm)m=`Para ${M.n} comensales esa mesa es demasiado grande; elige otra.`;
+ else if(M.n>sc)m=`Faltan ${M.n-sc} plazas: une otra mesa.`;
+ else m='Mesa seleccionada: '+sel.map(t=>t.n).join(' + ')+' ✓';
+ return{ok:!full&&!!sel.length&&M.n>=sm&&M.n<=sc,m}}
+function mdyn(){const v=VM();
+ $('#mdyn').innerHTML=`<div class="chips">${['comida','cena'].map(t=>`<button type="button" class="chip${M.t==t?' on':''}" data-m="t:${t}">${t=='comida'?'Comida':'Cena'}</button>`).join('')}</div>
+ <div class="chips">${HO[M.t].map(h=>`<button type="button" class="chip${M.h==h?' on':''}" data-m="h:${h}">${h}</button>`).join('')}</div>
+ <div class="step">Comensales <button type="button" data-m="n:-1" aria-label="Menos">−</button><b>${M.n}</b><button type="button" data-m="n:1" aria-label="Más">+</button></div>
+ <h4 class="msh">2 · Mesa</h4>${mapSVG('m')}<p class="msg" role="status">${v.m}</p>`;
+ $('#msave').disabled=!(v.ok&&$('#mnom').value.trim())}
+function openM(){
+ lastFocus=document.activeElement;
+ M={d:A.d>=D(0)?A.d:D(0),t:'comida',h:HO.comida[1],n:2,sel:[]};
+ mo.innerHTML=`<div class="md" role="dialog" aria-modal="true" aria-labelledby="mt" tabindex="-1">
+  <header><h3 id="mt">Reservar a mano</h3><button type="button" class="x" data-m="close" aria-label="Cerrar">×</button></header>
+  <div class="mb">
+   <h4 class="msh">1 · Cuándo y cuántos</h4>
+   <label class="fm">Fecha <input type="date" id="md" min="${D(0)}" value="${M.d}"></label>
+   <div id="mdyn"></div>
+   <h4 class="msh">3 · Cliente</h4>
+   <div class="row"><label class="fm">Nombre <input id="mnom" autocomplete="off"></label><label class="fm">Teléfono <input id="mtel" type="tel" autocomplete="off"></label></div>
+   <label class="fm">Observaciones <textarea id="mobs" placeholder="Alergias, tronas, cumpleaños…"></textarea></label>
+   <p class="hint">Reserva sin depósito (teléfono o barra).</p>
+  </div>
+  <footer><button type="button" class="mini" data-m="close">Cancelar</button><button type="button" class="btn" id="msave" data-m="save" disabled>Guardar reserva</button></footer></div>`;
+ mo.hidden=false;document.body.classList.add('lock');mdyn();mo.querySelector('.md').focus()}
+function closeM(){mo.hidden=true;mo.innerHTML='';document.body.classList.remove('lock');if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3000)}
+function saveM(){const v=VM(),nom=$('#mnom').value.trim();if(!v.ok||!nom)return;
+ R.push({id:++nid,d:M.d,t:M.t,h:M.h,n:M.n,m:[...M.sel],nom,tel:$('#mtel').value.trim()||'—',obs:$('#mobs').value.trim(),paid:0,ref:0,e:'conf'});
+ const f=fmt(M.d)+' · '+M.h;A.d=M.d;A.tab='dia';closeM();ra();toast('Reserva guardada · '+f)}
+document.addEventListener('click',e=>{
+ if(e.target===mo)return closeM();
+ const b=e.target.closest('[data-m]');
+ if(b){const[k,...vs]=b.dataset.m.split(':'),v=vs.join(':');
+  if(k=='open')return openM();
+  if(k=='close')return closeM();
+  if(k=='save')return saveM();
+  if(k=='t'){M.t=v;M.h=HO[v][1];M.sel=[]}
+  if(k=='h')M.h=v;
+  if(k=='n')M.n=Math.max(1,Math.min(20,M.n+ +v));
+  return mdyn()}
+ const g=e.target.closest('#mapm g.tb');
+ if(g&&!g.classList.contains('busy')){const id=+g.dataset.id,t=T.find(x=>x.id==id);
+  if(M.sel.includes(id))M.sel=M.sel.filter(x=>x!=id);
+  else if(M.sel.length&&T.find(x=>x.id==M.sel[0]).z!=t.z)M.sel=[id];
+  else M.sel.push(id);
+  mdyn()}});
+mo.addEventListener('input',e=>{
+ if(e.target.id=='md'){M.d=e.target.value||D(0);M.sel=[];return mdyn()}
+ if(e.target.id=='mnom')mdyn()});
+document.addEventListener('keydown',e=>{
+ if(mo.hidden)return;
+ if(e.key=='Escape')return closeM();
+ if(e.key!='Tab')return;
+ const f=[...mo.querySelectorAll('button:not([disabled]),input,textarea')].filter(x=>x.offsetParent);
+ if(!f.length)return;const i=f.indexOf(document.activeElement);
+ if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}
+ else if(!e.shiftKey&&i==f.length-1){e.preventDefault();f[0].focus()}});
 
 ra();

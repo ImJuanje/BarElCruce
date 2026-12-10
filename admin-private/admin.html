@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Panel · Restaurante El Cruce</title>
 <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Lora:wght@400;600&display=swap" rel="stylesheet">
@@ -11,8 +11,21 @@
 <link rel="stylesheet" href="__BASE__/admin.css">
 </head>
 <body>
-<div id="top"><b>Panel · Restaurante El Cruce</b><form method="post" action="__BASE__/logout"><button class="mini">Cerrar sesión</button></form></div>
-<main id="adm"></main>
+<div id="mtop">
+  <span class="brand"><b>El Cruce</b></span>
+  <form method="post" action="__BASE__/logout"><button class="mini" aria-label="Cerrar sesión">Salir</button></form>
+</div>
+<div id="app">
+  <aside id="side">
+    <div class="brand"><b>El Cruce</b><small>Panel de reservas</small></div>
+    <button type="button" class="btn newr" data-m="open"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Reservar a mano</span></button>
+    <nav id="nav" aria-label="Secciones del panel"></nav>
+    <form class="out" method="post" action="__BASE__/logout"><button><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9"/></svg><span>Cerrar sesión</span></button></form>
+  </aside>
+  <main id="adm"><div id="ap"></div></main>
+</div>
+<div id="mo" class="mo" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <script src="/js/data.js"></script>
 <script src="/js/map.js"></script>
 <script src="__BASE__/admin.js"></script>
