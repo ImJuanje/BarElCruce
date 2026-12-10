@@ -4,7 +4,7 @@ function rb(){}/* la landing es otra página: aquí no hay formulario que repint
 /* ---------- Datos del servidor (Netlify Blobs) ---------- */
 const api=(p,body)=>fetch(BASE+'/api/'+p,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{})
  .then(async r=>{const j=await r.json().catch(()=>({}));if(r.status==401){location.reload();throw new Error('Sesión caducada')}if(!r.ok)throw new Error(j.error||'Error del servidor');return j});
-const srv=r=>!r.manual;/* las reservas a mano aún viven solo en memoria */
+const srv=()=>true;/* todas las reservas, incluidas las manuales, viven en Netlify Blobs */
 const upd=x=>{const i=R.findIndex(r=>r.id==x.id);i<0?R.push(x):R[i]=x};
 async function cargar(desde,hasta=desde){
  const j=await api(`reservas?desde=${desde}&hasta=${hasta}`);
@@ -112,9 +112,12 @@ function openM(){
  mo.hidden=false;document.body.classList.add('lock');mdyn();mo.querySelector('.md').focus()}
 function closeM(){mo.hidden=true;mo.innerHTML='';document.body.classList.remove('lock');if(lastFocus&&lastFocus.focus)lastFocus.focus()}
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3000)}
-function saveM(){const v=VM(),nom=$('#mnom').value.trim();if(!v.ok||!nom)return;
- R.push({id:++nid,manual:true,d:M.d,t:M.t,h:M.h,n:M.n,m:[...M.sel],nom,tel:$('#mtel').value.trim()||'—',obs:$('#mobs').value.trim(),paid:0,ref:0,e:'conf'});
- const f=fmt(M.d)+' · '+M.h;A.d=M.d;A.tab='dia';closeM();ra();toast('Reserva guardada · '+f)}
+async function saveM(){const v=VM(),nom=$('#mnom').value.trim();if(!v.ok||!nom)return;
+ const btn=$('#msave'),payload={fecha:M.d,turno:M.t,hora:M.h,n:M.n,mesas:[...M.sel],nombre:nom,telefono:$('#mtel').value.trim(),obs:$('#mobs').value.trim()};
+ btn.disabled=true;btn.textContent='Guardando…';
+ try{const j=await api('reservas',payload);upd(j.reserva);
+  const f=fmt(M.d)+' · '+M.h;A.d=M.d;A.tab='dia';closeM();ra();toast('Reserva guardada · '+f)}
+ catch(e){btn.disabled=false;btn.textContent='Guardar reserva';try{await cargar(M.d);mdyn()}catch{}toast('No se pudo guardar la reserva: '+e.message)}}
 document.addEventListener('click',e=>{
  if(e.target===mo)return closeM();
  const b=e.target.closest('[data-m]');
@@ -133,7 +136,7 @@ document.addEventListener('click',e=>{
   else M.sel.push(id);
   mdyn()}});
 mo.addEventListener('input',e=>{
- if(e.target.id=='md'){M.d=e.target.value||D(0);M.sel=[];return mdyn()}
+ if(e.target.id=='md'){M.d=e.target.value||D(0);M.sel=[];cargar(M.d).then(mdyn).catch(x=>toast('No se pudieron consultar las mesas: '+x.message));return}
  if(e.target.id=='mnom')mdyn()});
 document.addEventListener('keydown',e=>{
  if(mo.hidden)return;

@@ -62,6 +62,6 @@ Mesas: cada una tiene `x, y, cap, min, z` y `v` opcional (`true` = vertical). Al
 
 Flujo: `POST /api/reservations` (crea `pend` y bloquea mesas) → pago → `POST /api/reserva/<token>/pago` (pasa a `conf`). Si el cliente cierra el pago, se llama a `/cancel` y se liberan las mesas.
 ⚠️ `/pago` es SOLO para la pasarela simulada: cualquiera con el token podría confirmar sin pagar. Con la pasarela real se borra y lo hace el webhook.
-El panel carga del servidor los días −2…+4 (y la fecha que elijas), refresca cada minuto y guarda Llegó / No-show / Cancelar / Devolver. Las reservas a mano siguen solo en memoria.
+El panel carga del servidor los días −2…+4 (y la fecha que elijas), refresca cada minuto y guarda Llegó / No-show / Cancelar / Devolver. Las reservas a mano se crean mediante la API privada del panel y se guardan en el mismo store `res` de Netlify Blobs que las reservas de la landing; también bloquean sus mesas en `slots` y permanecen tras refrescar.
 
-Pendiente para v1: disponibilidad en servidor conectada al front, pago real, reservas a mano / mesas / ajustes del panel en Blobs, emails, caducidad de reservas pendientes, legal.
+Pendiente para v1: disponibilidad en servidor conectada al front, pago real, persistencia de mesas y ajustes del panel en Blobs, emails, caducidad de reservas pendientes, legal.
