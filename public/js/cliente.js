@@ -40,7 +40,9 @@ $('#bk').addEventListener('click',e=>{
   rb()}});
 $('#bk').addEventListener('input',rs);
 $('#pay').onclick=()=>{
- R.push({id:++nid,d:B.d,t:B.t,h:B.h,n:B.n,m:[...B.sel],nom:$('#bn').value.trim(),tel:$('#bt').value.trim(),obs:$('#bo').value.trim(),paid:B.n*S.price,ref:0,e:'conf'});
- $('#ok').innerHTML=`<b>Reserva confirmada</b><br>${fmt(B.d)} · ${B.h} · ${B.n} comensales · mesa ${B.sel.map(tn).join(' + ')}.<br>Depósito pagado: ${B.n*S.price} € (se descuenta de la cuenta). Te hemos enviado un email con el enlace para modificar o cancelar (simulado).`;
- B.sel=[];rb()};
-
+ if(!V().ok)return;
+ const dep=B.n*S.price,r={d:B.d,t:B.t,h:B.h,n:B.n,m:[...B.sel],nom:$('#bn').value.trim(),tel:$('#bt').value.trim(),obs:$('#bo').value.trim()};
+ abrirPago({importe:dep,concepto:`${fmt(r.d)} · ${r.h} · ${r.n} comensales · mesa ${r.m.map(tn).join(' + ')}`,onOk:p=>{
+  R.push({id:++nid,...r,paid:dep,ref:0,e:'conf',pm:p.metodo,pid:p.id});
+  $('#ok').innerHTML=`<b>Reserva confirmada</b><br>${fmt(r.d)} · ${r.h} · ${r.n} comensales · mesa ${r.m.map(tn).join(' + ')}.<br>Depósito pagado: ${dep} € con ${METODOS[p.metodo]} (ref. ${p.id}, simulado; se descuenta de la cuenta). Te hemos enviado un email con el enlace para modificar o cancelar (simulado).`;
+  B.sel=[];rb()}})};

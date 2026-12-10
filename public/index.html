@@ -9,6 +9,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"Restaurante El Cruce","url":"http://www.barelcruce.es/","telephone":"+34967481002","servesCuisine":["Mediterránea","Manchega"],"address":{"@type":"PostalAddress","streetAddress":"Calle Virgen 97 y 102","postalCode":"02100","addressLocality":"Tarazona de La Mancha","addressCountry":"ES"},"acceptsReservations":true}</script>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/cliente.css">
+<link rel="stylesheet" href="css/pago.css">
 </head>
 <body>
 <main id="cli">
@@ -39,6 +40,7 @@
 <p><small>Pago con tarjeta, Bizum, Apple Pay o Google Pay (simulado en la demo).</small></p>
 <div id="ok"></div>
 </div></section>
+<div id="pg" class="pgo" hidden></div>
 
 <footer>
 <p class="script" style="color:#fff;font-size:2rem;margin:0">Restaurante El Cruce</p>
@@ -52,6 +54,7 @@
 
 <script src="js/data.js"></script>
 <script src="js/map.js"></script>
+<script src="js/pago.js"></script>
 <script src="js/cliente.js"></script>
 <script src="js/main.js"></script>
 </body>
