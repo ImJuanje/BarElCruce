@@ -110,3 +110,64 @@ body {
     overflow-wrap: anywhere;
   }
 }
+/* Solicitud de modificación del cliente */
+.mod-box{
+ margin-top:20px;
+ padding:16px;
+ border:1px solid var(--l);
+ border-radius:12px;
+ background:#fffdf9;
+}
+.mod-box h2{
+ font-size:1.15rem;
+ color:var(--wd);
+ margin:0 0 8px;
+}
+.mod-box>p{font-size:.93rem}
+.mod-box form{
+ display:grid;
+ gap:12px;
+ margin-top:16px;
+}
+.mod-box label{
+ display:grid;
+ gap:5px;
+ font-size:.9rem;
+ font-weight:600;
+}
+.mod-box input,
+.mod-box select,
+.mod-box textarea{
+ width:100%;
+ min-width:0;
+ padding:10px;
+ border:1px solid #cdbfa5;
+ border-radius:8px;
+ background:#fff;
+ font:inherit;
+ color:inherit;
+ box-sizing:border-box;
+}
+.mod-box textarea{resize:vertical}
+.mod-help{font-size:.85rem;color:#75685d}
+.mod-actions{display:flex;gap:8px;flex-wrap:wrap}
+.mod-status{
+ margin:8px 0;
+}
+.mod-status.accepted{
+ background:#e6f2e3;
+ color:#2f6b2c;
+}
+.mod-status.rejected{
+ background:#f1e3e4;
+ color:#8c3038;
+}
+.mod-status.pending{
+ background:#fff3d6;
+ color:#8a6410;
+}
+.mod-box [hidden]{display:none!important}
+
+@media(max-width:420px){
+ .mod-actions button{width:100%}
+}
