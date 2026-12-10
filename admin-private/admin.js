@@ -87,6 +87,64 @@ async function cargarModificaciones() {
   }
 }
 
+async function cargarModificaciones() {
+ const box=$('#mod-list');
+ if(!box)return;
+
+ box.innerHTML='Cargando solicitudes…';
+
+ try {
+  const j=await api('modificaciones');
+  const rows=j.solicitudes||[];
+
+  if(!rows.length){
+   box.innerHTML='<p class="mod-empty">No hay solicitudes pendientes.</p>';
+   return;
+  }
+
+  box.innerHTML=rows.map(s=>{
+   const o=s.original,c=s.cambios;
+
+   return `<article class="mod-card">
+    <div class="mod-card-head">
+     <div>
+      <span class="mod-tag">Pendiente</span>
+      <h3>${esc(s.nombre||'Solicitud de reserva')}</h3>
+      <small>${esc(s.telefono||'')} · Solicitada el ${new Date(s.creada).toLocaleString('es-ES')}</small>
+     </div>
+    </div>
+
+    <div class="mod-compare">
+     <section>
+      <h4>Reserva actual</h4>
+      <p><b>${fmt(o.fecha)}</b></p>
+      <p>${esc(o.turno)} · ${esc(o.hora)}</p>
+      <p>${o.comensales} comensales</p>
+      <p>Mesas: ${esc((o.mesas||[]).map(tn).join(' + '))}</p>
+     </section>
+
+     <section>
+      <h4>Cambio solicitado</h4>
+      <p><b>${fmt(c.fecha)}</b></p>
+      <p>${esc(c.turno)} · ${esc(c.hora)}</p>
+      <p>${c.n} comensales</p>
+      ${c.obs?`<p>Comentario: ${esc(c.obs)}</p>`:''}
+      <p class="mod-auto">Las mesas se asignarán al aceptar.</p>
+     </section>
+    </div>
+
+    <div class="mod-card-actions">
+     <button class="mini" data-a="mod:aceptar:${esc(s.id)}">Aceptar modificación</button>
+     <button class="mini mod-reject" data-a="mod:rechazar:${esc(s.id)}">Rechazar</button>
+    </div>
+   </article>`;
+  }).join('');
+
+ } catch(e) {
+  box.innerHTML=`<p class="err">No se pudieron cargar las solicitudes: ${esc(e.message)}</p>`;
+ }
+}
+
 function rp(){const p=$('#ap');
  if(A.tab=='dia')p.innerHTML=dia();
  else if(A.tab=='mapa'){p.innerHTML='<h2>Mapa de mesas</h2><p>Arrastra las mesas para reorganizar el local y gíralas en horizontal o vertical. Lo que cambies aquí es lo que ve el cliente en el formulario de reserva.</p><div id="emapw"></div><div id="ef"></div><button class="mini" data-a="add">+ Añadir mesa</button>';re()}
