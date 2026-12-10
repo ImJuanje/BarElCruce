@@ -1,5 +1,6 @@
 import { store, json, getConfig, findByToken, saveReserva } from './_lib/db.js';
 import { vistaPublica, activa } from './_lib/reserva.js';
+import { crearSolicitud, consultarSolicitud } from './_lib/modificaciones.js';
 
 /*
   Zona del cliente, accesible solo con el enlace personal de su reserva.
