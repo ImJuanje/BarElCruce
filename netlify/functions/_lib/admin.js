@@ -13,6 +13,9 @@ const sig = (f, n) => { const d = new Date(f + 'T12:00:00Z'); d.setUTCDate(d.get
 const limpia = ({ token, ...r }) => r;   // el panel no necesita el token del cliente
 
 export async function adminApi(req, [recurso, id, accion]) {
+  if (recurso === 'modificaciones') {
+    return adminModificaciones(req, [id, accion]);
+  }
   if (recurso !== 'reservas') return json({ error: 'No encontrado.' }, 404);
 
   // Alta de reserva manual desde el panel. Se guarda en el mismo almacén que las online.
