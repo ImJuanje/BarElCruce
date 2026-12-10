@@ -1,0 +1,22 @@
+/* Página privada del cliente: /reserva/<token> */
+.rh{background:var(--wd);color:#fff;text-align:center;padding:26px 16px}
+.rh .script{color:#fff;font-size:2.6rem;margin:0;line-height:1.1}
+.rh .sub{letter-spacing:.3em;text-transform:uppercase;margin:.3em 0 0;font-size:.85rem}
+.rw{max-width:560px;margin:0 auto;padding:26px 16px 40px;min-height:60vh}
+.cargando{text-align:center;color:#8a7a6a}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px #0001;padding:22px;margin-bottom:16px}
+.estado{display:inline-block;border-radius:20px;padding:4px 14px;font-weight:600;font-size:.9rem;margin-bottom:12px}
+.estado.conf{background:#e6f2e3;color:#2f6b2c}.estado.pend{background:#fff3d6;color:#8a6410}
+.estado.canc,.estado.pasada{background:#f1e3e4;color:var(--wd)}
+.card h1{font-size:1.5rem;margin:0 0 4px;color:var(--wd);text-transform:capitalize}
+.hora{font-size:1.2rem;margin:0 0 14px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0}
+dt{color:#8a7a6a}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+.nota{background:var(--l);border-radius:12px;padding:14px;margin-top:16px;font-size:.95rem}
+.nota.ok{background:#e6f2e3}
+.acciones{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+.btn.sec2{background:#fff;color:var(--w);border:1px solid var(--w)}.btn.sec2:hover{background:var(--l)}
+.btn.peligro{background:#b3261e}.btn.peligro:hover{background:#8c1d18}
+.err{color:#b3261e;margin-top:10px}
+.vacio{text-align:center;padding:40px 10px}.vacio h1{color:var(--wd)}
+.rf{background:var(--i);color:#e9dfcb;text-align:center;padding:24px 16px;font-size:.95rem}.rf a{color:var(--g)}

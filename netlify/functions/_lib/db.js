@@ -30,5 +30,16 @@ export async function dayReservations(fecha) {
   const all = await Promise.all(blobs.map(b => s.get(b.key, { type: 'json' })));
   return all.filter(Boolean);
 }
-export const paxUsed = (rs, turno) =>
+
+// Índice token → reserva (el enlace del cliente solo trae el token; las reservas se guardan por día/id)
+export async function findByToken(token) {
+  if (!/^[0-9a-f-]{36}$/i.test(String(token || ''))) return null;
+  const ref = await store('tokens').get(token, { type: 'json' });
+  if (!ref) return null;
+  const r = await store('res').get(`${ref.d}/${ref.id}`, { type: 'json' });
+  return r && r.token === token ? r : null;
+}
+export const saveReserva = r => store('res').setJSON(`${r.d}/${r.id}`, r);
+
+export const paxUsed =(rs, turno) =>
   rs.filter(r => r.t === turno && r.e !== 'canc').reduce((a, r) => a + r.n, 0);

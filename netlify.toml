@@ -5,6 +5,19 @@
 [functions]
   included_files = ["admin-private/**"]
 
+# Enlace personal del cliente: /reserva/<token> sirve siempre reserva.html (el JS lee el token de la URL)
+[[redirects]]
+  from = "/reserva/*"
+  to = "/reserva.html"
+  status = 200
+
+[[headers]]
+  for = "/reserva/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Referrer-Policy = "no-referrer"
+    Cache-Control = "no-store"
+
 [[headers]]
   for = "/*"
   [headers.values]

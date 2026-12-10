@@ -1,4 +1,5 @@
-import { store, json, getConfig, dayReservations, paxUsed } from './_lib/db.js';
+import { store, json, getConfig, dayReservations, paxUsed, saveReserva } from './_lib/db.js';
+import { reservaUrl } from './_lib/reserva.js';
 import { validate } from './_lib/rules.js';
 
 const clean = (v, max) => String(v ?? '').trim().slice(0, max);
@@ -38,7 +39,8 @@ export default async req => {
     nom: b.nombre, tel: b.telefono, email: b.email, obs: b.obs,
     paid: 0, ref: 0, e: 'pend', consent: { ok: true, at: Date.now() }, created: Date.now()
   };
-  await store('res').setJSON(`${b.fecha}/${id}`, reserva);
-  return json({ id, token: reserva.token, deposito: b.n * cfg.settings.price }, 201);
+  await saveReserva(reserva);
+  await store('tokens').setJSON(reserva.token, { d: b.fecha, id });
+  return json({ id, token: reserva.token, url: reservaUrl(req, reserva.token), deposito: b.n * cfg.settings.price }, 201);
 };
 export const config = { path: '/api/reservations' };
