@@ -20,3 +20,93 @@ dt{color:#8a7a6a}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anyw
 .err{color:#b3261e;margin-top:10px}
 .vacio{text-align:center;padding:40px 10px}.vacio h1{color:var(--wd)}
 .rf{background:var(--i);color:#e9dfcb;text-align:center;padding:24px 16px;font-size:.95rem}.rf a{color:var(--g)}
+
+/* ===== CORRECCIÓN RESPONSIVE: RESERVA CLIENTE ===== */
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.rw {
+  width: 100%;
+  max-width: 560px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.rw *,
+.rf * {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.rw .card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rw dl {
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  column-gap: 12px;
+}
+
+.rw dt,
+.rw dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.rw .acciones {
+  width: 100%;
+  min-width: 0;
+}
+
+.rw .acciones button {
+  max-width: 100%;
+  white-space: normal;
+}
+
+.rw a,
+.rf a {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .rh {
+    padding: 22px 12px;
+  }
+
+  .rh .script {
+    font-size: clamp(2rem, 10vw, 2.6rem);
+  }
+
+  .rw {
+    padding: 18px 12px 30px;
+  }
+
+  .rw .card {
+    padding: 16px 14px;
+  }
+
+  .rw dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .rw dd {
+    text-align: left;
+    margin-bottom: 8px;
+  }
+
+  .rf {
+    padding: 22px 12px;
+    overflow-wrap: anywhere;
+  }
+}
