@@ -1,7 +1,8 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { store } from './_lib/db.js';
+import { store, json } from './_lib/db.js';
+import { adminApi } from './_lib/admin.js';
 
 /*
   Panel de administración privado.
@@ -64,7 +65,7 @@ export default async (req, context) => {
   const { ADMIN_PATH, ADMIN_PASSWORD, ADMIN_SECRET } = process.env;
   if (!ADMIN_PATH || !ADMIN_PASSWORD || !ADMIN_SECRET) return notFound();
 
-  const [, slug, sub = ''] = new URL(req.url).pathname.split('/').filter(Boolean);
+  const [, slug, sub = '', ...rest] = new URL(req.url).pathname.split('/').filter(Boolean);
   if (!slug || !same(slug, ADMIN_PATH)) return notFound();
 
   const base = `/p/${slug}`;
@@ -85,6 +86,13 @@ export default async (req, context) => {
     const n = f.n + 1;
     await setFails(key, n >= MAX_FAILS ? { n: 0, until: Date.now() + LOCK } : { n, until: 0 });
     return send(loginPage(base, 'bad'), 401);
+  }
+  // API del panel: misma cookie de sesión (SameSite=Strict, ruta /p/<slug>)
+  if (sub === 'api') {
+    if (!authed) return json({ error: 'Sesión caducada.' }, 401);
+    const r = await adminApi(req, rest);
+    Object.entries(baseHeaders).forEach(([k, v]) => r.headers.set(k, v));
+    return r;
   }
   if (req.method === 'POST' && sub === 'logout') return redirect(base, { 'set-cookie': setCookie('', 0) });
   if (req.method !== 'GET') return notFound();

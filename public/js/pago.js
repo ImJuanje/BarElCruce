@@ -54,13 +54,13 @@ async function pgPagar(){
  s.textContent={tarjeta:'Procesando el pago…',bizum:'Solicitud enviada. Esperando aprobación en tu app de Bizum…',gpay:'Confirmando en Google Pay…',apay:'Confirmando en Apple Pay…'}[P.m];
  let r;try{r=await Pasarela.cobrar({metodo:P.m,importe:P.imp,concepto:P.con,datos:{num:P.d.num,tel:P.d.tel}})}
  catch(e){r={ok:false,error:'No se pudo contactar con la pasarela. Inténtalo de nuevo.'}}
- if(r.ok){const cb=P.ok,m=P.m;cerrarPago();return cb({metodo:m,id:r.id})}
+ if(r.ok){const cb=P.ok,m=P.m;cerrarPago(true);return cb({metodo:m,id:r.id})}
  pgBusy(false);s.className='pgs err';s.textContent=r.error}
-function abrirPago({importe,concepto,onOk}){
+function abrirPago({importe,concepto,onOk,onCancel}){
  pgFocus=document.activeElement;
- P={imp:importe,con:concepto,ok:onOk,m:'tarjeta',busy:false,d:{num:'',exp:'',cvc:'',tit:'',tel:''}};
+ P={imp:importe,con:concepto,ok:onOk,cancel:onCancel,m:'tarjeta',busy:false,d:{num:'',exp:'',cvc:'',tit:'',tel:''}};
  pgRender();pg.hidden=false;document.body.classList.add('pglock');pg.querySelector('input,.pgd').focus()}
-function cerrarPago(){pg.hidden=true;pg.innerHTML='';document.body.classList.remove('pglock');P=null;if(pgFocus&&pgFocus.focus)pgFocus.focus()}
+function cerrarPago(pagado=false){const c=!pagado&&P&&P.cancel;pg.hidden=true;pg.innerHTML='';document.body.classList.remove('pglock');P=null;if(pgFocus&&pgFocus.focus)pgFocus.focus();if(c)c()}
 pg.addEventListener('click',e=>{
  if(e.target===pg&&!P.busy)return cerrarPago();
  const b=e.target.closest('[data-p]');if(!b||P.busy)return;

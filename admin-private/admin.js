@@ -1,6 +1,18 @@
 /* ---------- Admin (se sirve solo con sesión, ver netlify/functions/panel.js) ---------- */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function rb(){}/* la landing es otra página: aquí no hay formulario que repintar */
+/* ---------- Datos del servidor (Netlify Blobs) ---------- */
+const api=(p,body)=>fetch(BASE+'/api/'+p,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{})
+ .then(async r=>{const j=await r.json().catch(()=>({}));if(r.status==401){location.reload();throw new Error('Sesión caducada')}if(!r.ok)throw new Error(j.error||'Error del servidor');return j});
+const srv=r=>!r.manual;/* las reservas a mano aún viven solo en memoria */
+const upd=x=>{const i=R.findIndex(r=>r.id==x.id);i<0?R.push(x):R[i]=x};
+async function cargar(desde,hasta=desde){
+ const j=await api(`reservas?desde=${desde}&hasta=${hasta}`);
+ R=R.filter(r=>!srv(r)||r.d<desde||r.d>hasta).concat(j.reservas)}
+async function refrescar(){
+ try{await cargar(D(-2),D(4));if(A.d<D(-2)||A.d>D(4))await cargar(A.d)}
+ catch(e){return toast('No se pudieron cargar las reservas: '+e.message)}
+ if(mo.hidden&&(A.tab=='dia'||A.tab=='st')&&!document.activeElement?.matches('input'))rp()}
 function dia(){
  const ds=[-2,-1,0,1,2,3,4].map(D);
  let h=`<div class="days noprint">${ds.map(d=>{const n=['comida','cena'].reduce((a,t)=>a+used(d,t),0);return `<button class="day${A.d==d?' on':''}" data-a="day:${d}">${fmt(d)}<br><small>${n} comensales</small></button>`}).join('')}</div><div class="dh"><h2>Sala · ${fmt(A.d)}</h2><label class="noprint dsel">Ir a otra fecha <input type="date" id="dsel" value="${A.d}"></label></div>`;
@@ -35,12 +47,16 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;const p=b.dataset.a.split(':');
  if(p[0]=='tab'){A.tab=p[1];window.scrollTo(0,0);return ra()}
  if(p[0]=='day'){A.d=p[1];return rp()}
- if(p[0]=='e'){const r=R.find(x=>x.id==p[1]);r.e=p[2];return rp()}
- if(p[0]=='rf'){const r=R.find(x=>x.id==p[1]),v=Math.max(0,Math.min(r.paid-r.ref,+$('#rf'+r.id).value||0));r.ref+=v;return rp()}
+ if(p[0]=='e'){const r=R.find(x=>x.id==p[1]);
+  if(!srv(r)){r.e=p[2];return rp()}
+  b.disabled=true;return api(`reservas/${r.id}/estado`,{d:r.d,e:p[2]}).then(j=>{upd(j.reserva);rp()}).catch(e=>{b.disabled=false;toast(e.message)})}
+ if(p[0]=='rf'){const r=R.find(x=>x.id==p[1]),v=Math.max(0,Math.min(r.paid-r.ref,+document.getElementById('rf'+r.id).value||0));
+  if(!srv(r)){r.ref+=v;return rp()}
+  if(!v)return;b.disabled=true;return api(`reservas/${r.id}/devolver`,{d:r.d,importe:v}).then(j=>{upd(j.reserva);rp();toast(`Devolución de ${v} € anotada (pendiente en la pasarela)`)}).catch(e=>{b.disabled=false;toast(e.message)})}
  if(p[0]=='o'){const t=T.find(x=>x.id==A.sel);if(t){t.v=p[1]=='v';fit(t)}return re()}
  if(p[0]=='add'){T.push({id:++nid,n:'N'+nid,z:'salon',x:20,y:20,cap:4,min:2});A.sel=nid;return re()}
  if(p[0]=='del'){T=T.filter(t=>t.id!=A.sel);A.sel=null;return re()}});
-$('#adm').addEventListener('change',e=>{if(e.target.id=='dsel'){A.d=e.target.value||D(0);rp()}});
+$('#adm').addEventListener('change',e=>{if(e.target.id=='dsel'){A.d=e.target.value||D(0);rp();if(A.d<D(-2)||A.d>D(4))cargar(A.d).then(rp).catch(x=>toast(x.message))}});
 $('#adm').addEventListener('input',e=>{
  const k=e.target.dataset.k,f=e.target.dataset.f;
  if(k){S[k]=e.target.type=='checkbox'?e.target.checked:Math.max(0,+e.target.value);rb()}
@@ -97,7 +113,7 @@ function openM(){
 function closeM(){mo.hidden=true;mo.innerHTML='';document.body.classList.remove('lock');if(lastFocus&&lastFocus.focus)lastFocus.focus()}
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3000)}
 function saveM(){const v=VM(),nom=$('#mnom').value.trim();if(!v.ok||!nom)return;
- R.push({id:++nid,d:M.d,t:M.t,h:M.h,n:M.n,m:[...M.sel],nom,tel:$('#mtel').value.trim()||'—',obs:$('#mobs').value.trim(),paid:0,ref:0,e:'conf'});
+ R.push({id:++nid,manual:true,d:M.d,t:M.t,h:M.h,n:M.n,m:[...M.sel],nom,tel:$('#mtel').value.trim()||'—',obs:$('#mobs').value.trim(),paid:0,ref:0,e:'conf'});
  const f=fmt(M.d)+' · '+M.h;A.d=M.d;A.tab='dia';closeM();ra();toast('Reserva guardada · '+f)}
 document.addEventListener('click',e=>{
  if(e.target===mo)return closeM();
@@ -128,4 +144,4 @@ document.addEventListener('keydown',e=>{
  if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}
  else if(!e.shiftKey&&i==f.length-1){e.preventDefault();f[0].focus()}});
 
-ra();
+ra();refrescar();setInterval(refrescar,60000);/* recarga cada minuto: entran las reservas nuevas de la landing */

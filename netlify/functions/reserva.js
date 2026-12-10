@@ -40,6 +40,19 @@ export default async req => {
     await Promise.all(r.m.map(m => slots.delete(`${r.d}/${r.t}/${m}`)));
     return out(vistaPublica(r, cfg, now));
   }
+  // PAGO SIMULADO: el navegador avisa de que la pasarela ficticia aprobó el cobro.
+  // Con la pasarela real esto lo hará SU WEBHOOK (verificado en servidor) y este bloque se borra.
+  if (req.method === 'POST' && accion === 'pago') {
+    if (r.e === 'conf') return out(vistaPublica(r, cfg));
+    if (r.e !== 'pend') return out({ error: 'Esta reserva ya no admite pago.' }, 409);
+    const p = await req.json().catch(() => ({}));
+    Object.assign(r, {
+      e: 'conf', paid: r.n * cfg.settings.price, paidAt: Date.now(),
+      pm: String(p.metodo || '').slice(0, 10), pid: String(p.id || '').slice(0, 40)
+    });
+    await saveReserva(r);
+    return out(vistaPublica(r, cfg));
+  }
   return out({ error: 'Método no permitido.' }, 405);
 };
 export const config = { path: '/api/reserva/*' };

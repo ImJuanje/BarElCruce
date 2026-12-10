@@ -1,3 +1,4 @@
+const escL=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---------- Cliente ---------- */
 const RV=[['Astrid O','jul 2026','Excelente paella de marisco, un sabor inigualable.'],['Francisco Javier D','ene 2022','Restaurante súper limpio, se nota en el servicio. Camareros muy profesionales, platos muy bien servidos y calidad-precio excelente.'],['Ivon M','nov 2021','Excelente servicio y comida. Platos con muy buena presentación y precios acordes. Servicio amable y rápido.'],['Mdam','nov 2021','Servicio y platos excelentes, ambiente agradable y todo muy casero, ya sea menú o carta. Para repetir.'],['juanluserrano','feb 2019','Sitio de paso o de reunión, para familias o para una copa de vino tranquilo. Trato cercano y aire de casa rural.'],['Rosa Maria L','mar 2018','Buen menú y buena carta con productos mediterráneos y caseros. Sitio bonito y acogedor.']];
 $('#trk').innerHTML=RV.map(r=>`<article class="rv"><small>${'★'.repeat(5)} · ${r[1]}</small><b>${r[0]}</b><p>${r[2]}</p></article>`).join('');
@@ -39,10 +40,27 @@ $('#bk').addEventListener('click',e=>{
   else B.sel.push(id);
   rb()}});
 $('#bk').addEventListener('input',rs);
-$('#pay').onclick=()=>{
- if(!V().ok)return;
- const dep=B.n*S.price,r={d:B.d,t:B.t,h:B.h,n:B.n,m:[...B.sel],nom:$('#bn').value.trim(),tel:$('#bt').value.trim(),obs:$('#bo').value.trim()};
- abrirPago({importe:dep,concepto:`${fmt(r.d)} · ${r.h} · ${r.n} comensales · mesa ${r.m.map(tn).join(' + ')}`,onOk:p=>{
-  R.push({id:++nid,...r,paid:dep,ref:0,e:'conf',pm:p.metodo,pid:p.id});
-  $('#ok').innerHTML=`<b>Reserva confirmada</b><br>${fmt(r.d)} · ${r.h} · ${r.n} comensales · mesa ${r.m.map(tn).join(' + ')}.<br>Depósito pagado: ${dep} € con ${METODOS[p.metodo]} (ref. ${p.id}, simulado; se descuenta de la cuenta). Te hemos enviado un email con el enlace para modificar o cancelar (simulado).`;
-  B.sel=[];rb()}})};
+/* Reserva real: 1) se crea en el servidor (Netlify Blobs) y bloquea las mesas, 2) pago, 3) se confirma.
+   Si el cliente cierra el pago sin pagar, se cancela para liberar las mesas. */
+const postJSON=(url,body)=>fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body||{})})
+ .then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'No se pudo completar la reserva. Inténtalo de nuevo.');return j});
+const okMsg=(html,err)=>{$('#ok').innerHTML=html;$('#ok').classList.toggle('err',!!err)};
+$('#pay').onclick=async()=>{
+ const pay=$('#pay');
+ if(!V().ok||pay.dataset.busy)return;
+ const r={d:B.d,t:B.t,h:B.h,n:B.n,m:[...B.sel]};
+ pay.dataset.busy=1;pay.disabled=true;pay.textContent='Reservando mesa…';okMsg('');
+ let res;
+ try{res=await postJSON('/api/reservations',{fecha:r.d,turno:r.t,hora:r.h,n:r.n,mesas:r.m,
+  nombre:$('#bn').value.trim(),telefono:$('#bt').value.trim(),email:$('#be').value.trim(),obs:$('#bo').value.trim(),consentimiento:$('#bc').checked})}
+ catch(e){delete pay.dataset.busy;okMsg(escL(e.message),true);B.sel=[];return rb()}
+ delete pay.dataset.busy;rs();
+ const api='/api/reserva/'+encodeURIComponent(res.token),concepto=`${fmt(r.d)} · ${r.h} · ${r.n} comensales · mesa ${r.m.map(tn).join(' + ')}`;
+ abrirPago({importe:res.deposito,concepto,
+  onCancel:()=>postJSON(api+'/cancel').catch(()=>{}),
+  onOk:async p=>{
+   try{await postJSON(api+'/pago',{metodo:p.metodo,id:p.id})}
+   catch(e){return okMsg(`El pago se hizo pero no pudimos confirmar la reserva. Llámanos al <a href="tel:+34967481002">967 48 10 02</a> y te la confirmamos (ref. ${escL(p.id)}).`,true)}
+   R.push({id:res.id,...r,e:'conf'});/* marca las mesas como ocupadas en este navegador */
+   okMsg(`<b>Reserva confirmada</b><br>${concepto}.<br>Depósito pagado: ${res.deposito} € con ${METODOS[p.metodo]} (ref. ${escL(p.id)}, simulado; se descuenta de la cuenta).<br>Guarda tu enlace para ver o cancelar la reserva: <a href="${escL(res.url)}">${escL(res.url)}</a>`);
+   B.sel=[];rb()}})};

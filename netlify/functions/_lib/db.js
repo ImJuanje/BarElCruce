@@ -43,3 +43,12 @@ export const saveReserva = r => store('res').setJSON(`${r.d}/${r.id}`, r);
 
 export const paxUsed =(rs, turno) =>
   rs.filter(r => r.t === turno && r.e !== 'canc').reduce((a, r) => a + r.n, 0);
+
+// Libera las mesas de una reserva (solo las claves que siguen siendo suyas)
+export async function liberarMesas(r) {
+  const s = store('slots');
+  await Promise.all(r.m.map(async m => {
+    const k = `${r.d}/${r.t}/${m}`, v = await s.get(k, { type: 'json' });
+    if (v?.id === r.id) await s.delete(k);
+  }));
+}

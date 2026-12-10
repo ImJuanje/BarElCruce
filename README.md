@@ -23,7 +23,8 @@ admin-private/              NO se publica; solo se sirve con sesión válida
 netlify/functions/
   panel.js                  ruta secreta + login + sirve admin-private/
   reserva.js                GET /api/reserva/<token> y POST /api/reserva/<token>/cancel
-  availability.js, reservations.js, _lib/   backend con Netlify Blobs (faltan payments y admin API)
+  availability.js, reservations.js, _lib/   backend con Netlify Blobs
+  _lib/admin.js             API del panel (/p/<slug>/api/reservas…), solo con sesión
 netlify.toml
 ```
 
@@ -57,4 +58,10 @@ Zonas: salón y bar (la terraza no admite reservas y se ha quitado del plano). E
 
 Mesas: cada una tiene `x, y, cap, min, z` y `v` opcional (`true` = vertical). Al conectar la API, hay que guardar y devolver `v` junto al resto.
 
-Pendiente para v1: disponibilidad en servidor conectada al front, pago real, API del admin protegida con la misma sesión, emails, caducidad de reservas pendientes, legal.
+## Reservas de la landing → panel
+
+Flujo: `POST /api/reservations` (crea `pend` y bloquea mesas) → pago → `POST /api/reserva/<token>/pago` (pasa a `conf`). Si el cliente cierra el pago, se llama a `/cancel` y se liberan las mesas.
+⚠️ `/pago` es SOLO para la pasarela simulada: cualquiera con el token podría confirmar sin pagar. Con la pasarela real se borra y lo hace el webhook.
+El panel carga del servidor los días −2…+4 (y la fecha que elijas), refresca cada minuto y guarda Llegó / No-show / Cancelar / Devolver. Las reservas a mano siguen solo en memoria.
+
+Pendiente para v1: disponibilidad en servidor conectada al front, pago real, reservas a mano / mesas / ajustes del panel en Blobs, emails, caducidad de reservas pendientes, legal.
