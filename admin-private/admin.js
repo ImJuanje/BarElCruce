@@ -13,6 +13,10 @@ async function refrescar(){
  try{await cargar(D(-2),D(4));if(A.d<D(-2)||A.d>D(4))await cargar(A.d)}
  catch(e){return toast('No se pudieron cargar las reservas: '+e.message)}
  if(mo.hidden&&(A.tab=='dia'||A.tab=='st')&&!document.activeElement?.matches('input'))rp()}
+ else if(A.tab=='mod'){
+   p.innerHTML='<h2>Solicitudes de modificación</h2><div id="mod-list"></div>';
+   cargarModificaciones();
+ }
 function dia(){
  const ds=[-2,-1,0,1,2,3,4].map(D);
  let h=`<div class="days noprint">${ds.map(d=>{const n=['comida','cena'].reduce((a,t)=>a+used(d,t),0);return `<button class="day${A.d==d?' on':''}" data-a="day:${d}">${fmt(d)}<br><small>${n} comensales</small></button>`}).join('')}</div><div class="dh"><h2>Sala · ${fmt(A.d)}</h2><label class="noprint dsel">Ir a otra fecha <input type="date" id="dsel" value="${A.d}"></label></div>`;
@@ -90,8 +94,9 @@ function rp(){const p=$('#ap');
 const IC={
  dia:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
  mapa:'<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>',
+ mod:'<path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/>',
  aj:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
- st:'<path d="M5 21V11M12 21V4M19 21v-7"/>'};
+ st:'<path d="M5 21V11M12 21V4M19 21v-7"/>'.};
 const NAV=[['dia','Día y reservas','Día'],['mapa','Mapa de mesas','Mapa'],['aj','Ajustes','Ajustes'],['st','Estadísticas','Datos']];
 function ra(){
  $('#nav').innerHTML=NAV.map(([k,l,s])=>`<button class="${A.tab==k?'on':''}" data-a="tab:${k}"${A.tab==k?' aria-current="page"':''}><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg><span class="lg">${l}</span><span class="sh">${s}</span></button>`).join('');
