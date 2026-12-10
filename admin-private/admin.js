@@ -91,18 +91,45 @@ function rp(){const p=$('#ap');
  if(A.tab=='dia')p.innerHTML=dia();
  else if(A.tab=='mapa'){p.innerHTML='<h2>Mapa de mesas</h2><p>Arrastra las mesas para reorganizar el local y gíralas en horizontal o vertical. Lo que cambies aquí es lo que ve el cliente en el formulario de reserva.</p><div id="emapw"></div><div id="ef"></div><button class="mini" data-a="add">+ Añadir mesa</button>';re()}
  else if(A.tab=='aj')p.innerHTML='<h2>Ajustes</h2>'+aj();else p.innerHTML='<h2>Estadísticas</h2>'+st()}
+ else if(A.tab=='mod'){
+  p.innerHTML='<h2>Solicitudes de modificación</h2><div id="mod-list"></div>';
+  cargarModificaciones();
+ }
 const IC={
  dia:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
  mapa:'<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>',
  mod:'<path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/>',
  aj:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
  st:'<path d="M5 21V11M12 21V4M19 21v-7"/>'.};
-const NAV=[['dia','Día y reservas','Día'],['mapa','Mapa de mesas','Mapa'],['aj','Ajustes','Ajustes'],['st','Estadísticas','Datos']];
+const NAV=[['dia','Día y reservas','Día'],['mapa','Mapa de mesas','Mapa'],['aj','Ajustes','Ajustes'],['st','Estadísticas','Datos'], ['mod','Solicitudes de modificación','Cambios'],];
 function ra(){
  $('#nav').innerHTML=NAV.map(([k,l,s])=>`<button class="${A.tab==k?'on':''}" data-a="tab:${k}"${A.tab==k?' aria-current="page"':''}><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg><span class="lg">${l}</span><span class="sh">${s}</span></button>`).join('');
  rp()}
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;const p=b.dataset.a.split(':');
+ if(p[0]=='mod'){
+ const accion=p[1],id=p[2];
+ if(!id)return;
+
+ const confirmar=accion==='aceptar'
+  ? '¿Aceptar la modificación? Se actualizará la reserva y se reasignarán las mesas.'
+  : '¿Rechazar la solicitud? La reserva original se mantendrá.';
+
+ if(!window.confirm(confirmar))return;
+
+ b.disabled=true;
+
+ return api(`modificaciones/${id}/${accion}`,{})
+  .then(async()=>{
+   toast(accion==='aceptar'?'Modificación aceptada.':'Solicitud rechazada.');
+   await cargarModificaciones();
+   await refrescar();
+  })
+  .catch(e=>{
+   b.disabled=false;
+   toast(e.message);
+  });
+}
  if(p[0]=='tab'){A.tab=p[1];window.scrollTo(0,0);return ra()}
  if(p[0]=='day'){A.d=p[1];return rp()}
  if(p[0]=='e'){const r=R.find(x=>x.id==p[1]);
