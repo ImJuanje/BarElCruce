@@ -1,5 +1,5 @@
 /* Vista cliente: hero, galería, reseñas, reserva, footer */
-.hero{min-height:70vh;display:grid;place-items:center;text-align:center;color:#fff;background:linear-gradient(#2a1a1acc,#2a1a1a99),url(img/salon.png) center/cover;padding:30px 16px}
+.hero{min-height:70vh;display:grid;place-items:center;text-align:center;color:#fff;background:linear-gradient(#2a1a1acc,#2a1a1a99),url(../img/salon.png) center/cover;padding:30px 16px}
 .hero .script{color:#fff;font-size:clamp(3rem,10vw,5.5rem);margin:0;line-height:1.1}.hero .sub{letter-spacing:.3em;text-transform:uppercase;margin:.2em 0 1em}
 .sec{max-width:980px;margin:0 auto;padding:56px 18px}.alt{max-width:none;background:var(--l)}.alt>*{max-width:980px;margin-left:auto;margin-right:auto}
 .gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px}.gal img{width:100%;height:240px;object-fit:cover;border-radius:12px}
