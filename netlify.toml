@@ -5,6 +5,14 @@
 [functions]
   included_files = ["admin-private/**"]
 
+# Carta: enlace corto y estable (/carta). El QR apunta aquí, así que para cambiar
+# la dirección de la carta basta con editar "to" (el QR impreso no cambia nunca).
+[[redirects]]
+  from = "/carta"
+  to = "https://cartapremiumappxpand.netlify.app/"
+  status = 302
+  force = true
+
 # Enlace personal del cliente: /reserva/<token> sirve siempre reserva.html (el JS lee el token de la URL)
 [[redirects]]
   from = "/reserva/*"

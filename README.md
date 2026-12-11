@@ -7,14 +7,15 @@ public/                     lo único que se publica (landing de cliente)
   index.html                estructura (solo cliente)
   css/base.css              variables, reset, botones, inputs
   css/pago.css              modal de pago
-  css/cliente.css           hero, galería, reseñas, reserva, footer (+ estilos del mapa y tabs que reutiliza el panel)
+  css/cliente.css           hero, galería, slider de opiniones, carta/QR, reserva, footer (+ estilos del mapa y tabs que reutiliza el panel)
   js/data.js                estado, mesas, utilidades (sin reservas de ejemplo)
   js/map.js                 mapa SVG de mesas
   reserva.html              zona del cliente: /reserva/<token> (ver reserva y cancelar)
   css/reserva.css, js/reserva.js
   js/pago.js                pasarela de pago FICTICIA (tarjeta, Bizum, Google Pay, Apple Pay) + modal; la real solo sustituye Pasarela.cobrar
-  js/cliente.js             reseñas + flujo de reserva
-  js/main.js                arranque de la landing
+  js/cliente.js             slider de opiniones + flujo de reserva
+  js/qrcode.js              librería qrcode-generator 1.4.4 (MIT, Kazuhiko Arase); genera el QR de la carta
+  js/main.js                arranque de la landing + QR de la carta
   img/                      salon.png, cana.png, servilleta.png (pendientes)
 admin-private/              NO se publica; solo se sirve con sesión válida
   admin.html                shell del panel (menú lateral; en móvil, barra inferior + botón flotante)
@@ -52,7 +53,7 @@ Variables de entorno en Netlify (Site configuration > Environment variables), ob
 
 Si falta alguna, la ruta responde 404. Sesión de 8 h (cookie HttpOnly, Secure, SameSite=Strict). 5 contraseñas erróneas = 15 min de bloqueo por IP.
 
-Orden de scripts de la landing (comparten ámbito global): data, map, pago, cliente, main.
+Orden de scripts de la landing (comparten ámbito global): data, map, pago, qrcode, cliente, main.
 
 Zonas: salón y bar (la terraza no admite reservas y se ha quitado del plano). En Ajustes hay «Cerrar salón» y «Cerrar bar» (`salonC` / `barC`): con la zona cerrada sus mesas salen en gris y no se pueden reservar (cliente, reserva manual y servidor).
 
@@ -97,12 +98,24 @@ API cliente: `GET|POST /api/reserva/<token>/modificacion` · API panel: `GET /p/
 
 El plano de mesas y los ajustes (precio, horas de cancelación, aforo, cerrar salón/bar) se guardan en Blobs (`config/main`) solos, 0,7 s después de cada cambio en el panel. La landing los recibe en `/api/availability`. El servidor valida todo y no deja eliminar una mesa con reservas de hoy en adelante. Las mesas de zonas que el editor no pinta (terraza) se conservan. Código en `_lib/config.js`.
 
+## Carta y QR
+
+- **Enlace corto `/carta`**: regla de redirección (302) en `netlify.toml` hacia la carta online (ahora `https://cartapremiumappxpand.netlify.app/`). Se enlaza desde el botón «Ver la carta» del hero, la sección «Nuestra carta» y el pie.
+- **El QR apunta a `<dominio>/carta`, no a la carta real.** Para cambiar la dirección de la carta (p. ej. cuando se edite desde el panel) basta con cambiar `to` en esa regla; el QR impreso no caduca.
+- El QR se genera en el navegador con el dominio desde el que se visita la web (`js/main.js`) y se puede bajar en SVG con «Descargar QR». **Descargarlo desde el dominio definitivo**, no desde una vista previa de Netlify, porque el dominio queda grabado en el QR.
+- Idea pendiente: guardar la URL de la carta en los ajustes (`config/main`) y que `/carta` la lea de ahí, para cambiarla desde el panel sin tocar código.
+
+## Slider de opiniones
+
+Carrusel horizontal de reseñas (`#trk` en `index.html`, datos `RV` y lógica en `js/cliente.js`, estilos en `css/cliente.css`): flechas que se desactivan en los extremos, puntos indicadores, avance automático cada 6 s que se detiene al interactuar (y no arranca con «reducir movimiento»), y bordes difuminados. Para añadir una opinión, añadir una fila a `RV`.
+
 ## Pendiente para v1
 
 - Pago real (y borrar el endpoint `/pago` simulado; lo hará el webhook de la pasarela).
 - Diferencia de depósito si un cambio sube los comensales (ahora solo se avisa en la tarjeta del panel).
 - Emails de aviso (reserva, solicitud recibida, aceptada/rechazada).
 - Textos legales.
+- Cambiar la URL de la carta desde el panel (ver «Carta y QR»).
 
 ## Entrega
 

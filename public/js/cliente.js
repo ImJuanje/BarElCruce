@@ -11,9 +11,26 @@ const RV=[
  ['Rosa Maria L','mar 2018','Buen menú y buena carta con productos mediterráneos y caseros. Sitio bonito y acogedor.']
 ];
 
-$('#trk').innerHTML=RV.map(r=>`<article class="rv"><small>${'★'.repeat(5)} · ${r[1]}</small><b>${r[0]}</b><p>${r[2]}</p></article>`).join('');
-$('#pv').onclick=()=>$('#trk').scrollBy(-330,0);
-$('#nx').onclick=()=>$('#trk').scrollBy(330,0);
+(function(){
+ const trk=$('#trk'),pv=$('#pv'),nx=$('#nx'),dots=$('#dots');
+ trk.innerHTML=RV.map(r=>`<article class="rv"><div class="st" aria-label="5 de 5 estrellas">★★★★★</div><p>${escL(r[2])}</p><div class="who"><span class="av" aria-hidden="true">${escL(r[0].trim()[0])}</span><div><b>${escL(r[0])}</b><small>Tripadvisor · ${escL(r[1])}</small></div></div></article>`).join('');
+ const cards=[...trk.children];
+ dots.innerHTML=cards.map((_,i)=>`<button type="button" aria-label="Opinión ${i+1}"></button>`).join('');
+ const step=()=>cards[0].offsetWidth+parseFloat(getComputedStyle(trk).columnGap||18);
+ const cur=()=>Math.min(cards.length-1,Math.round(trk.scrollLeft/step()));
+ const go=i=>trk.scrollTo({left:Math.max(0,Math.min(cards.length-1,i))*step(),behavior:'smooth'});
+ const upd=()=>{const i=cur(),end=trk.scrollLeft+trk.clientWidth>=trk.scrollWidth-4;
+  pv.disabled=trk.scrollLeft<=2;nx.disabled=end;
+  [...dots.children].forEach((d,k)=>d.classList.toggle('on',k==(end?cards.length-1:i)))};
+ pv.onclick=()=>{stop();go(cur()-1)};nx.onclick=()=>{stop();go(cur()+1)};
+ [...dots.children].forEach((d,k)=>d.onclick=()=>{stop();go(k)});
+ trk.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd();
+ /* Avance automático suave; se detiene al interactuar */
+ let timer=null;const stop=()=>{clearInterval(timer);timer=null};
+ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ if(!reduce){const play=()=>{stop();timer=setInterval(()=>{trk.scrollLeft+trk.clientWidth>=trk.scrollWidth-4?go(0):go(cur()+1)},6000)};
+  play();const sl=$('.sl');['mouseenter','touchstart','focusin'].forEach(e=>sl.addEventListener(e,stop,{passive:true}));}
+})();
 
 /* Disponibilidad sincronizada con Netlify */
 let availabilityKey='';
