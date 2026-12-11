@@ -171,3 +171,9 @@ body {
 @media(max-width:420px){
  .mod-actions button{width:100%}
 }
+
+/* Aviso orientativo de disponibilidad en la solicitud de cambio */
+.mod-hint{margin:.4rem 0 0;font-size:.92em;min-height:1.2em}
+.mod-hint.ok{color:#2f6b3f}
+.mod-hint.warn{color:#8a5a00}
+.mod-hint.no{color:#9c3b45;font-weight:600}

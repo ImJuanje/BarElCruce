@@ -33,10 +33,14 @@ function vacio(titulo, texto) {
 }
 
 function bloqueSolicitud(v) {
+  const puede = v.estado === 'conf' && v.cancelable;
+  const otra = puede ? '<button class="btn sec2" id="nueva-mod">Solicitar otro cambio</button>' : '';
   if (solicitudActual?.estado === 'pendiente') {
+    const c = solicitudActual.cambios;
     return `<section class="mod-box">
-      <h2>Solicitud de modificación enviada</h2>
-      <p>Hemos recibido tu propuesta. El restaurante debe revisarla y aceptarla.</p>
+      <h2>Solicitud de cambio enviada</h2>
+      <p>Hemos recibido tu propuesta. Hasta que el restaurante la acepte, tu reserva sigue como aparece arriba.</p>
+      ${c ? `<p><b>Has pedido:</b> ${esc(fFecha(c.fecha))}, ${c.turno === 'cena' ? 'cena' : 'comida'} a las ${esc(c.hora)}, ${c.n} comensales.</p>` : ''}
       <span class="mod-status pending">Pendiente de revisión</span>
     </section>`;
   }
@@ -45,6 +49,7 @@ function bloqueSolicitud(v) {
       <h2>Modificación aceptada</h2>
       <p>El restaurante ha aceptado tu solicitud. Los datos que aparecen arriba corresponden a tu reserva actualizada.</p>
       <span class="mod-status accepted">Aceptada</span>
+      ${otra}
     </section>`;
   }
   if (solicitudActual?.estado === 'rechazada') {
@@ -52,14 +57,14 @@ function bloqueSolicitud(v) {
       <h2>Solicitud no aceptada</h2>
       <p>El restaurante no ha podido aceptar los cambios. Tu reserva original se mantiene.</p>
       <span class="mod-status rejected">Rechazada</span>
-      ${v.cancelable ? '<button class="btn sec2" id="nueva-mod">Solicitar otro cambio</button>' : ''}
+      ${otra}
     </section>`;
   }
-  if (!v.cancelable) return '';
+  if (!puede) return '';
 
   return `<section class="mod-box" id="mod-box">
     <h2>¿Necesitas cambiar tu reserva?</h2>
-    <p>Puedes solicitar un cambio de fecha, turno, hora o número de comensales. El restaurante confirmará si es posible.</p>
+    <p>Puedes pedir otra fecha, turno, hora, número de comensales u observaciones. El restaurante te confirmará si es posible y te asignará mesa.</p>
     <button class="btn sec2" id="abrir-mod">Solicitar modificación</button>
     <form id="form-mod" hidden>
       <label>Fecha
@@ -79,9 +84,10 @@ function bloqueSolicitud(v) {
       <label>Comensales
         <input type="number" name="comensales" min="1" max="20" value="${v.comensales}" required>
       </label>
-      <label>Comentario (opcional)
-        <textarea name="obs" maxlength="300" rows="3" placeholder="Cuéntanos si necesitas algo más…"></textarea>
+      <label>Observaciones (opcional)
+        <textarea name="obs" maxlength="300" rows="3" placeholder="Alergias, trona, celebración…">${esc(v.obs)}</textarea>
       </label>
+      <p class="mod-hint" id="mod-hint" aria-live="polite"></p>
       <p class="mod-help">Enviar esta solicitud no cambia tu reserva actual. Espera la respuesta del restaurante.</p>
       <div class="mod-actions">
         <button type="button" class="btn sec2" id="cerrar-mod">Volver</button>
@@ -162,6 +168,39 @@ function vista(v, error = '') {
         horas.map(h => `<option value="${h}">${h}</option>`).join('');
     });
     form.addEventListener('submit', enviarSolicitud);
+    form.addEventListener('change', () => comprobarHueco(form, v));
+    form.querySelector('[name="comensales"]').addEventListener('input', () => comprobarHueco(form, v));
+    comprobarHueco(form, v);
+  }
+}
+
+/* Orientativo: consulta la ocupación del turno pedido (su propia reserva cuenta como libre).
+   La decisión final y la asignación de mesa las hace el servidor al aceptar. */
+let huecoSeq = 0;
+async function comprobarHueco(form, v) {
+  const hint = document.getElementById('mod-hint'), btn = document.getElementById('enviar-mod');
+  const fd = new FormData(form), fecha = fd.get('fecha'), turno = fd.get('turno'), n = Number(fd.get('comensales'));
+  if (!fecha || !(n >= 1)) { hint.textContent = ''; return; }
+  const seq = ++huecoSeq;
+  hint.className = 'mod-hint'; hint.textContent = 'Comprobando disponibilidad…';
+  try {
+    const d = await fetch(`/api/availability?fecha=${encodeURIComponent(fecha)}&turno=${encodeURIComponent(turno)}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject());
+    if (seq !== huecoSeq) return;
+    const mismo = fecha === v.fecha && turno === v.turno;
+    const propias = new Set(mismo ? d.mesas.filter(t => v.mesas.includes(t.n)).map(t => t.id) : []);
+    const ocupadas = new Set(d.ocupadas.filter(id => !propias.has(id)));
+    const pax = d.comensales - (mismo ? v.comensales : 0);
+    const zonas = {};
+    d.mesas.filter(t => !ocupadas.has(t.id) && !d.cerrado[t.z] && t.z !== 'terraza')
+      .forEach(t => zonas[t.z] = (zonas[t.z] || 0) + t.cap);
+    const lleno = pax + n > d.aforo, sinMesa = !Object.values(zonas).some(c => c >= n);
+    btn.disabled = lleno;
+    if (lleno) { hint.className = 'mod-hint no'; hint.textContent = 'Ese turno está completo para tantos comensales. Prueba otra hora o fecha.'; }
+    else if (sinMesa) { hint.className = 'mod-hint warn'; hint.textContent = 'Ahora mismo no vemos mesas libres para ese grupo. Puedes enviarla igualmente y el restaurante lo revisará.'; }
+    else { hint.className = 'mod-hint ok'; hint.textContent = 'Hay sitio ahora mismo. El restaurante confirmará el cambio.'; }
+  } catch {
+    if (seq !== huecoSeq) return;
+    btn.disabled = false; hint.textContent = '';
   }
 }
 
@@ -189,7 +228,8 @@ async function enviarSolicitud(e) {
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.error || 'No se pudo enviar la solicitud.');
-    solicitudActual = { estado: 'pendiente', creada: Date.now() };
+    solicitudActual = { estado: 'pendiente', creada: Date.now(),
+      cambios: { fecha: payload.fecha, turno: payload.turno, hora: payload.hora, n: payload.comensales } };
     vista(reservaActual);
   } catch (err) {
     error.textContent = err.message || 'Sin conexión. Inténtalo de nuevo.';
@@ -216,6 +256,7 @@ function confirmar(v) {
       const r = await fetch(api + '/cancel', { method: 'POST' });
       const d = await r.json();
       if (!r.ok) return vista(v, d.error || 'No se pudo cancelar.');
+      solicitudActual = null;
       vista(d);
     } catch {
       vista(v, 'Sin conexión. Inténtalo de nuevo.');
@@ -232,7 +273,7 @@ function confirmar(v) {
     const v = await r.json();
     const s = await fetch(api + '/modificacion', { cache: 'no-store' })
       .then(x => x.ok ? x.json() : null).catch(() => null);
-    solicitudActual = s?.solicitud || null;
+    solicitudActual = s?.solicitud?.estado === 'cancelada' ? null : (s?.solicitud || null);
     vista(v);
   } catch {
     vacio('No pudimos cargar tu reserva', `Inténtalo de nuevo en un momento o llámanos al ${TEL}.`);

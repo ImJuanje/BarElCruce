@@ -64,4 +64,46 @@ Flujo: `POST /api/reservations` (crea `pend` y bloquea mesas) → pago → `POST
 ⚠️ `/pago` es SOLO para la pasarela simulada: cualquiera con el token podría confirmar sin pagar. Con la pasarela real se borra y lo hace el webhook.
 El panel carga del servidor los días −2…+4 (y la fecha que elijas), refresca cada minuto y guarda Llegó / No-show / Cancelar / Devolver. Las reservas a mano se crean mediante la API privada del panel y se guardan en el mismo store `res` de Netlify Blobs que las reservas de la landing; también bloquean sus mesas en `slots` y permanecen tras refrescar.
 
-Pendiente para v1: disponibilidad en servidor conectada al front, pago real, persistencia de mesas y ajustes del panel en Blobs, emails, caducidad de reservas pendientes, legal.
+
+
+## Novedades (11-12 dic 2026)
+
+- **Reservas reales en Blobs**: la landing crea la reserva antes del pago (bloquea mesa), se confirma al pagar y se cancela sola si se cierra el pago.
+- **Disponibilidad en directo** en la landing: mesas, precio y zonas cerradas vienen del servidor; refresco cada 45 s.
+- **Caducidad** de reservas sin pagar a los 15 min y **doble comprobación de aforo**.
+- **Solicitudes de cambio**: el cliente pide, el panel acepta o rechaza; al aceptar se reasignan mesas solas.
+- **Panel**: pestaña «Cambios» con contador, marcas «Cambio pedido», «Modificada» y «Sin pagar (caducada)».
+- **Plano y ajustes** del panel guardados en Blobs con autoguardado y validación.
+- Arreglados errores que tumbaban la página del cliente y el panel (imports duplicados, sintaxis rota).
+- Probado con Blobs simulado: flujo servidor completo e interfaz de landing, cliente y panel en navegador simulado.
+
+## Solicitudes de cambio (cliente → panel)
+
+- El cliente, desde `/reserva/<token>`, pide otra fecha, turno, hora, comensales u observaciones. **No cambia nada** hasta que el restaurante acepta. Ve un aviso orientativo de si hay sitio (si el turno está lleno, no le deja enviar).
+- Una sola solicitud pendiente por reserva. Store `modificaciones`: `pend/<idReserva>`, histórico en `hist/<idReserva>/<ts>`, `lock/<idReserva>` mientras se procesa.
+- Panel → pestaña **Cambios** (contador rojo). En la vista del día, la reserva lleva la marca «Cambio pedido» y, tras aceptar, «Modificada».
+- **Aceptar**: el servidor comprueba aforo y zonas cerradas, mantiene sus mesas si siguen valiendo o busca la mejor combinación de una zona, bloquea las nuevas, guarda y libera las antiguas. **Rechazar**: la reserva no cambia.
+- Cancelar la reserva (cliente o panel) cierra la solicitud pendiente.
+
+API cliente: `GET|POST /api/reserva/<token>/modificacion` · API panel: `GET /p/<slug>/api/modificaciones`, `POST …/modificaciones/<idReserva>/aceptar|rechazar`.
+
+## Ocupación
+
+- Las reservas **sin pagar caducan a los 15 min** (`PEND_MIN` en `_lib/db.js`) y sueltan la mesa. Se hace al consultar disponibilidad, reservar, cargar el panel o aceptar un cambio. Pagar fuera de plazo da 409.
+- Tras crear una reserva se recomprueba el aforo; si dos entraron a la vez y se pasan, la segunda se retira.
+- La landing toma mesas y ajustes del servidor, refresca la ocupación cada 45 s y al volver a la pestaña, y quita de la selección una mesa que se haya ocupado.
+
+## Plano y ajustes
+
+El plano de mesas y los ajustes (precio, horas de cancelación, aforo, cerrar salón/bar) se guardan en Blobs (`config/main`) solos, 0,7 s después de cada cambio en el panel. La landing los recibe en `/api/availability`. El servidor valida todo y no deja eliminar una mesa con reservas de hoy en adelante. Las mesas de zonas que el editor no pinta (terraza) se conservan. Código en `_lib/config.js`.
+
+## Pendiente para v1
+
+- Pago real (y borrar el endpoint `/pago` simulado; lo hará el webhook de la pasarela).
+- Diferencia de depósito si un cambio sube los comensales (ahora solo se avisa en la tarjeta del panel).
+- Emails de aviso (reserva, solicitud recibida, aceptada/rechazada).
+- Textos legales.
+
+## Entrega
+
+- PDF de formación para el restaurante (uso del panel: reservas del día, reservas a mano, solicitudes de cambio, plano y ajustes; qué ve el cliente).

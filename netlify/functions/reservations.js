@@ -1,4 +1,4 @@
-import { store, json, getConfig, dayReservations, paxUsed, saveReserva } from './_lib/db.js';
+import { store, json, getConfig, reservasDelDia, paxUsed, saveReserva } from './_lib/db.js';
 import { reservaUrl } from './_lib/reserva.js';
 import { validate } from './_lib/rules.js';
 
@@ -18,7 +18,7 @@ export default async req => {
   };
 
   const cfg = await getConfig();
-  const used = paxUsed(await dayReservations(b.fecha), b.turno);
+  const used = paxUsed(await reservasDelDia(b.fecha), b.turno);
   const err = validate(b, cfg, used);
   if (err) return json({ error: err }, 400);
 
@@ -40,6 +40,13 @@ export default async req => {
     paid: 0, ref: 0, e: 'pend', consent: { ok: true, at: Date.now() }, created: Date.now()
   };
   await saveReserva(reserva);
+
+  // Segunda comprobación de aforo: si dos reservas entraron a la vez y entre las dos se pasan, la última se retira
+  if (paxUsed(await reservasDelDia(b.fecha), b.turno) > cfg.settings.aforo) {
+    await store('res').delete(`${b.fecha}/${id}`);
+    await Promise.all(taken.map(k => slots.delete(k)));
+    return json({ error: 'Se acaba de completar el turno. Prueba otra hora o fecha.' }, 409);
+  }
   await store('tokens').setJSON(reserva.token, { d: b.fecha, id });
   return json({ id, token: reserva.token, url: reservaUrl(req, reserva.token), deposito: b.n * cfg.settings.price }, 201);
 };

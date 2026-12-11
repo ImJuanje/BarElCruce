@@ -52,3 +52,17 @@ export async function liberarMesas(r) {
     if (v?.id === r.id) await s.delete(k);
   }));
 }
+
+// Reservas sin pagar que llevan más de PEND_MIN minutos: caducan y sueltan sus mesas.
+// Se llama "en perezoso" desde todo lo que lee ocupación de un día (disponibilidad, alta, panel, cambios).
+export const PEND_MIN = 15;
+export async function reservasDelDia(fecha) {
+  const rs = await dayReservations(fecha), lim = Date.now() - PEND_MIN * 60e3;
+  await Promise.all(rs.filter(r => r.e === 'pend' && (r.created || 0) < lim).map(async r => {
+    r.e = 'canc';
+    r.canc = { at: Date.now(), reintegro: false, importe: 0, por: 'caducada' };
+    await saveReserva(r);
+    await liberarMesas(r);
+  }));
+  return rs;
+}

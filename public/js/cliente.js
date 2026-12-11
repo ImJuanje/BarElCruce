@@ -103,6 +103,9 @@ async function syncAvailability(force=false){
     :[]
   });
 
+  // Mesas del servidor (si el restaurante cambia el plano, el cliente lo ve igual)
+  if(Array.isArray(data.mesas)&&data.mesas.length)T=data.mesas.filter(t=>Z[t.z]);
+
   S.aforo=Number(data.aforo)||S.aforo;
   S.price=Number(data.precio)||S.price;
   S.salonC=!!data.cerrado?.salon;
@@ -111,6 +114,12 @@ async function syncAvailability(force=false){
   availabilityReady=true;
   availabilityError='';
 
+  // Si una mesa elegida se ha ocupado o su zona ha cerrado, se quita de la selección
+  const busy=busyset(B.d,B.t),antes=B.sel.length;
+  B.sel=B.sel.filter(id=>!busy.has(id)&&T.some(t=>t.id==id&&!isOff(t)));
+  if(force&&antes&&B.sel.length<antes&&$('#ok'))okMsg('La mesa que habías elegido se acaba de ocupar. Elige otra.',true);
+
+  if(!$('#pg')?.hidden)return;/* no repintar debajo del pago */
   rb();
 
  }catch(error){
@@ -190,6 +199,11 @@ $('#bk').addEventListener('click',e=>{
 
 $('#bk').addEventListener('input',rs);
 
+/* Ocupación siempre fresca: al volver a la pestaña y cada 45 s mientras está visible */
+const refrescarDisp=()=>{if(!document.hidden&&!$('#pay').dataset.busy&&$('#pg').hidden)syncAvailability(true)};
+document.addEventListener('visibilitychange',refrescarDisp);
+setInterval(refrescarDisp,45000);
+
 /* ---------- Creación y pago de reservas ---------- */
 
 /* 1. Se crea la reserva en el servidor y se bloquean las mesas.
@@ -207,10 +221,10 @@ const postJSON=(url,body)=>fetch(url,{
  return j;
 });
 
-const okMsg=(html,err)=>{
+function okMsg(html,err){
  $('#ok').innerHTML=html;
  $('#ok').classList.toggle('err',!!err);
-};
+}
 
 $('#pay').onclick=async()=>{
  const pay=$('#pay');
@@ -249,8 +263,7 @@ $('#pay').onclick=async()=>{
   delete pay.dataset.busy;
   okMsg(escL(e.message),true);
   B.sel=[];
-  availabilityKey='';
-  rb();
+  await syncAvailability(true);
   return;
  }
 
@@ -276,6 +289,8 @@ $('#pay').onclick=async()=>{
      id:p.id
     });
    }catch(e){
+    await syncAvailability(true);
+    if(/minutos/.test(e.message))return okMsg(escL(e.message),true);
     return okMsg(`El pago se hizo pero no pudimos confirmar la reserva. Llámanos al <a href="tel:+34967481002">967 48 10 02</a> y te la confirmamos (ref. ${escL(p.id)}).`,true);
    }
 

@@ -1,12 +1,13 @@
-import { store, json, getConfig, findByToken, saveReserva } from './_lib/db.js';
+import { json, getConfig, findByToken, saveReserva, liberarMesas, PEND_MIN } from './_lib/db.js';
 import { vistaPublica, activa } from './_lib/reserva.js';
-import { crearSolicitud, consultarSolicitud } from './_lib/modificaciones.js';
-import { crearSolicitud, estadoSolicitud } from './_lib/modificaciones.js';
+import { crearSolicitud, estadoSolicitud, cerrarSolicitudPendiente } from './_lib/modificaciones.js';
 
 /*
   Zona del cliente, accesible solo con el enlace personal de su reserva.
   GET  /api/reserva/<token>          → estado y datos de la reserva
   POST /api/reserva/<token>/cancel   → cancela; con reintegro solo si se hace dentro del plazo
+  GET  /api/reserva/<token>/modificacion → estado de la última solicitud de cambio
+  POST /api/reserva/<token>/modificacion → pide un cambio (no modifica la reserva)
   El token es un UUID aleatorio (no adivinable). Cualquier fallo responde igual (404) para no
   revelar si un token existe.
 */
@@ -25,15 +26,12 @@ export default async req => {
 
   if (req.method === 'GET' && !accion) return out(vistaPublica(r, cfg));
 
-    if (req.method === 'GET' && accion === 'modificacion') {
-    return out({ solicitud: await estadoSolicitud(token) });
-  }
+  if (req.method === 'GET' && accion === 'modificacion') return out({ solicitud: await estadoSolicitud(r) });
 
   if (req.method === 'POST' && accion === 'modificacion') {
-    if (r.e === 'canc') return out({ error: 'La reserva está cancelada.' }, 409);
     const raw = await req.json().catch(() => null);
     if (!raw) return out({ error: 'Petición no válida.' }, 400);
-    const result = await crearSolicitud(token, raw);
+    const result = await crearSolicitud(r, raw);
     Object.entries(noStore).forEach(([k, v]) => result.headers.set(k, v));
     return result;
   }
@@ -50,9 +48,9 @@ export default async req => {
     if (r.ref > 0) r.refPend = true;                                  // pendiente de devolver en la pasarela
     await saveReserva(r);
 
-    // Libera las mesas para que puedan volver a reservarse
-    const slots = store('slots');
-    await Promise.all(r.m.map(m => slots.delete(`${r.d}/${r.t}/${m}`)));
+    // Libera las mesas y cierra la solicitud de cambio que hubiera pendiente
+    await liberarMesas(r);
+    await cerrarSolicitudPendiente(r.id);
     return out(vistaPublica(r, cfg, now));
   }
   // PAGO SIMULADO: el navegador avisa de que la pasarela ficticia aprobó el cobro.
@@ -60,6 +58,11 @@ export default async req => {
   if (req.method === 'POST' && accion === 'pago') {
     if (r.e === 'conf') return out(vistaPublica(r, cfg));
     if (r.e !== 'pend') return out({ error: 'Esta reserva ya no admite pago.' }, 409);
+    if (Date.now() - (r.created || 0) > PEND_MIN * 60e3) {          // se acabó el tiempo para pagar
+      r.e = 'canc'; r.canc = { at: Date.now(), reintegro: false, importe: 0, por: 'caducada' };
+      await saveReserva(r); await liberarMesas(r);
+      return out({ error: `Han pasado más de ${PEND_MIN} minutos y la mesa se ha liberado. Vuelve a reservar.` }, 409);
+    }
     const p = await req.json().catch(() => ({}));
     Object.assign(r, {
       e: 'conf', paid: r.n * cfg.settings.price, paidAt: Date.now(),

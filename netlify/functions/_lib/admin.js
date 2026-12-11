@@ -1,18 +1,21 @@
-import { store, json, getConfig, dayReservations, paxUsed, saveReserva, liberarMesas } from './db.js';
+import { store, json, getConfig, reservasDelDia, paxUsed, saveReserva, liberarMesas } from './db.js';
 import { validate } from './rules.js';
-import { adminModificaciones } from './modificaciones.js';
+import { adminModificaciones, cerrarSolicitudPendiente } from './modificaciones.js';
+import { adminConfig } from './config.js';
 
 /*
   API privada del panel. Solo se llega desde panel.js con sesión válida:
   GET  /p/<slug>/api/reservas?desde=YYYY-MM-DD&hasta=YYYY-MM-DD   (máx. 62 días)
   POST /p/<slug>/api/reservas/<id>/estado    { d, e: 'lleg'|'nosh'|'canc' }
   POST /p/<slug>/api/reservas/<id>/devolver  { d, importe }
+  GET|POST /p/<slug>/api/config              plano de mesas y ajustes (ver config.js)
 */
 const DIA = /^\d{4}-\d{2}-\d{2}$/, UUID = /^[0-9a-f-]{36}$/i;
 const sig = (f, n) => { const d = new Date(f + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const limpia = ({ token, ...r }) => r;   // el panel no necesita el token del cliente
 
 export async function adminApi(req, [recurso, id, accion]) {
+  if (recurso === 'config' && !id) return adminConfig(req);
   if (recurso === 'modificaciones') {
     return adminModificaciones(req, [id, accion]);
   }
@@ -32,7 +35,7 @@ export async function adminApi(req, [recurso, id, accion]) {
       email: '', obs: clean(raw.obs, 300), consentimiento: true
     };
     const cfg = await getConfig();
-    const used = paxUsed(await dayReservations(b.fecha), b.turno);
+    const used = paxUsed(await reservasDelDia(b.fecha), b.turno);
     const error = validate(b, cfg, used);
     if (error) return json({ error }, 400);
     const zonasCerradas = b.mesas.some(id => {
@@ -70,7 +73,7 @@ export async function adminApi(req, [recurso, id, accion]) {
     if (!DIA.test(desde || '') || !DIA.test(hasta || '') || hasta < desde) return json({ error: 'Fechas no válidas.' }, 400);
     const dias = [];
     for (let f = desde; f <= hasta && dias.length < 62; f = sig(f, 1)) dias.push(f);
-    const rs = (await Promise.all(dias.map(dayReservations))).flat();
+    const rs = (await Promise.all(dias.map(reservasDelDia))).flat();
     return json({ desde, hasta: dias.at(-1), reservas: rs.map(limpia) });
   }
 
@@ -85,7 +88,7 @@ export async function adminApi(req, [recurso, id, accion]) {
       if (!['lleg', 'nosh', 'canc'].includes(b.e)) return json({ error: 'Estado no válido.' }, 400);
       if (r.e === 'canc') return json({ error: 'La reserva ya está cancelada.' }, 409);
       r.e = b.e;
-      if (b.e === 'canc') { r.canc = { at: Date.now(), reintegro: false, importe: 0, por: 'restaurante' }; await liberarMesas(r); }
+      if (b.e === 'canc') { r.canc = { at: Date.now(), reintegro: false, importe: 0, por: 'restaurante' }; await liberarMesas(r); await cerrarSolicitudPendiente(r.id); }
     } else if (accion === 'devolver') {
       const v = Math.round(+b.importe * 100) / 100, max = r.paid - r.ref;
       if (!(v > 0 && v <= max)) return json({ error: 'Importe no válido.' }, 400);

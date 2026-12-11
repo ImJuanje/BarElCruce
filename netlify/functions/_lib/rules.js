@@ -18,6 +18,7 @@ export function validate(b, cfg, usedPax) {
   if (!mesas.length || mesas.some(t => !t)) return 'Mesa no válida.';
   if (new Set(b.mesas).size !== b.mesas.length) return 'Mesa repetida.';
   if (mesas.some(t => t.z === 'terraza' && !cfg.settings.terr)) return 'La terraza está cerrada.';
+  if (mesas.some(t => cfg.settings[t.z + 'C'])) return 'Esa zona está cerrada.';
   if (new Set(mesas.map(t => t.z)).size > 1) return 'Solo puedes unir mesas de la misma zona.';
   const cap = mesas.reduce((a, t) => a + t.cap, 0), min = mesas.reduce((a, t) => a + t.min, 0);
   if (b.n < min) return 'Esa mesa es demasiado grande para tantos comensales.';
