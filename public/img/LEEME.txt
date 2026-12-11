@@ -1,1 +1,0 @@
-Poner aquí: salon.png, cana.png, servilleta.png (las usa index.html y cliente.css).
